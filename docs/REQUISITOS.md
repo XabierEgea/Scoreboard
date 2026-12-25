@@ -19,13 +19,13 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [ ] **F6. Cancelar el selector de colores no cancela.** [C] El color elegido se queda en `ThemeState` aunque se pulse Cancelar.
 - [ ] **F7. El tema "modern" no se aplica.** [C] `modern.qss` contiene marcadores como `{surface}` que nadie sustituye, y Qt rechaza el archivo entero.
 - [ ] **F8. El tema inicial se ignora.** [C] Se pide "classic" al arrancar, pero acaba cargándose "modern".
-- [ ] **F9. Un JSON incompleto impide arrancar.** [C] Con `{}` en el archivo de estado, la app termina con `KeyError`.
-- [ ] **F10. La escritura del estado no es atómica.** [L] El overlay puede leer el archivo a medio escribir.
-- [ ] **F11. Errores ocultos.** [L] `FileWriter` captura cualquier excepción y solo hace `print`: si no puede guardar, el usuario no se entera.
+- [x] **F9. Un JSON incompleto impide arrancar.** [C] Con `{}` en el archivo de estado, la app termina con `KeyError`.
+- [x] **F10. La escritura del estado no es atómica.** [L] El overlay puede leer el archivo a medio escribir.
+- [x] **F11. Errores ocultos.** [L] `FileWriter` captura cualquier excepción y solo hace `print`: si no puede guardar, el usuario no se entera.
 
 ### Leves
 
-- [ ] **F12.** `get_state()` devuelve una copia superficial: quien la modifica cambia el estado interno. [C]
+- [x] **F12.** `get_state()` devuelve una copia superficial: quien la modifica cambia el estado interno. [C]
 - [ ] **F13.** Los mensajes de error de `apply_theme` muestran `{MODE}` literal (falta la `f`). [C]
 - [ ] **F14.** El botón "Set anterior" no recibe el color dinámico de "Siguiente set". [L]
 
@@ -54,7 +54,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 ## 4. Tests
 
-- [ ] **T1. Estado (`FileWriter`):** carga, guardado, valores por defecto, JSON corrupto o incompleto, tildes y eñes.
+- [x] **T1. Estado (`FileWriter`):** carga, guardado, valores por defecto, JSON corrupto o incompleto, tildes y eñes.
 - [ ] **T2. Reglas del partido:** límites de 0 y máximo, cambio de set en ambos extremos, conservación de puntos al volver a un set, reinicio.
 - [ ] **T3. Traducciones:** `es.json` y `en.json` tienen las mismas claves; clave inexistente devuelve el valor por defecto.
 - [ ] **T4. Tema:** modos y estilos válidos e inválidos; ningún `.qss` llega a Qt con marcadores sin sustituir.

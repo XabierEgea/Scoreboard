@@ -15,6 +15,7 @@ dist/
 
 # Match state, created by the app at startup
 /overlay/scoreboard_state.json
+/overlay/scoreboard_state.json.tmp
 
 # Local files
 assets/icono.png

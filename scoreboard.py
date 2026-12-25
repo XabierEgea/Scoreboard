@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from PySide6 import QtWidgets, QtGui, QtCore
-from PySide6.QtWidgets import QMainWindow, QApplication, QDialog
+from PySide6.QtWidgets import QMainWindow, QApplication, QDialog, QLabel
 from PySide6 import QtUiTools
 from PySide6.QtGui import QFont
 
@@ -34,7 +34,10 @@ class GUIScoreBoard(QMainWindow):
         self._set = 1
         self._max_points_per_set = 15
         self._max_sets = 3
-        self.scoreboard = FileWriter(root_path)
+        # A permanent widget: menu hints would erase a showMessage() text.
+        self.save_warning = QLabel()
+        self.ui.statusbar.addPermanentWidget(self.save_warning)
+        self.scoreboard = FileWriter(root_path, on_save=self._show_save_result)
         self._theme_state = ThemeState()
 
         self.ui.add_local.clicked.connect(self.add_local_point)
@@ -65,6 +68,17 @@ class GUIScoreBoard(QMainWindow):
 
         self.scoreboard.reset_scores(values="all")
        
+    def _show_save_result(self, saved: bool) -> None:
+        """Warn in the status bar while the state cannot be saved.
+        
+        Args:
+            saved: Whether the last save worked
+        """
+        text = "" if saved else language_manager.get(
+            "scoreboard.save_error", "Could not save: the overlay is not up to date"
+        )
+        self.save_warning.setText(text)
+
     # ==============================================================================
     # Scoreboard Logic Methods
     # ==============================================================================

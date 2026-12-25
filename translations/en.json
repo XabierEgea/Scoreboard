@@ -17,7 +17,8 @@
     "subtract": "-1",
     "next_set": "NEXT SET",
     "previous_set": "PREVIOUS SET",
-    "reset": "RESET"
+    "reset": "RESET",
+    "save_error": "Could not save: the overlay is not up to date"
   },
   "color_picker": {
     "title": "Configure Colors",
