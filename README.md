@@ -22,10 +22,18 @@ El sistema tiene dos partes que trabajan juntas:
 
 ## Instalación
 
-**Requisitos:** Python 3.10+
+**Requisitos:** Python 3.11+
 
 ```bash
 pip install -r requirements.txt
+```
+
+Para desarrollar (tests y linter):
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+ruff check .
 ```
 
 ---

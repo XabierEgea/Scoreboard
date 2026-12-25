@@ -1,8 +1,9 @@
+from pathlib import Path
+
 from PySide6 import QtWidgets, QtGui, QtCore
 from PySide6.QtWidgets import QMainWindow, QApplication, QDialog
 from PySide6 import QtUiTools
 from PySide6.QtGui import QFont
-from pyparsing import Path
 
 from theme.theme import apply_theme
 from theme.state import ThemeState
