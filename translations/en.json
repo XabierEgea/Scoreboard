@@ -4,6 +4,7 @@
     "options": "Options",
     "new_match": "New match",
     "language": "Language",
+    "design": "Overlay design",
     "mode": "Mode",
     "style": "Style",
     "dark": "Dark",
@@ -25,6 +26,12 @@
     "save_error": "Could not save: the overlay is not up to date",
     "load_error": "Could not read the saved match.",
     "backup": "Backup:"
+  },
+  "designs": {
+    "classic": "Classic",
+    "compact": "Compact",
+    "tv": "Television",
+    "fronton": "Frontón"
   },
   "new_match": {
     "title": "New match",

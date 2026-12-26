@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Scoreboard: overlay designs</title>
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    body {
+      display: grid;
+      gap: 24px;
+      padding: 32px;
+      overflow: auto;
+      background: #20262e;
+      color: #fff;
+      justify-content: center;
+    }
+
+    figure {
+      margin: 0;
+    }
+
+    figcaption {
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    /* Light and dark at once, to check the designs over any image. */
+    iframe {
+      display: block;
+      width: 800px;
+      height: 200px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(100deg, #35495e, #7f9bb0 55%, #d9e2e8);
+    }
+  </style>
+</head>
+<body>
+  <!-- One figure per file in styles/. Each frame is the real overlay with
+       sample data, so it does not need the application. -->
+  <figure>
+    <figcaption>classic</figcaption>
+    <iframe title="classic" src="index.html?preview=classic"></iframe>
+  </figure>
+  <figure>
+    <figcaption>compact</figcaption>
+    <iframe title="compact" src="index.html?preview=compact"></iframe>
+  </figure>
+  <figure>
+    <figcaption>tv</figcaption>
+    <iframe title="tv" src="index.html?preview=tv"></iframe>
+  </figure>
+  <figure>
+    <figcaption>fronton</figcaption>
+    <iframe title="fronton" src="index.html?preview=fronton"></iframe>
+  </figure>
+</body>
+</html>

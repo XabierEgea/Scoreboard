@@ -22,7 +22,7 @@ from theme.language_manager import language_manager
 SAVED_STATE: dict[str, Any] = {
     "local": {"name": "Team 1", "color": "#112233", "sets": [15, 4, 0]},
     "visitor": {"name": "Peña Ágora", "color": "#445566", "sets": [9, 7, 0]},
-    "style": "modern",
+    "style": "tv",
     "current_set": 2,
 }
 
@@ -324,7 +324,7 @@ def test_new_match_clears_everything_when_confirmed(
     assert read_state(tmp_path) == {
         "local": {"name": "LOCAL", "color": "#E53935", "sets": [0, 0, 0]},
         "visitor": {"name": "VISITOR", "color": "#1E88E5", "sets": [0, 0, 0]},
-        "style": "modern",
+        "style": "tv",
         "current_set": 1,
     }
 
@@ -621,3 +621,91 @@ def test_keyboard_focus_is_visible_in_the_color_picker(
     QApplication.processEvents()
 
     assert button.grab().toImage() != without_focus
+
+
+# Overlay designs
+
+
+@pytest.fixture
+def designs(tmp_path: Path) -> None:
+    """Three designs in the overlay folder: two known and one from the user."""
+    (tmp_path / "styles").mkdir()
+    for name in ("classic", "tv", "my-club"):
+        (tmp_path / "styles" / f"{name}.css").touch()
+
+
+def checked_designs(window: GUIScoreBoard) -> list[str]:
+    actions = window.ui.design_actions.items()
+    return [name for name, action in actions if action.isChecked()]
+
+
+@pytest.mark.usefixtures("designs")
+def test_menu_lists_the_designs_and_marks_the_active_one(
+    restored_window: GUIScoreBoard,
+) -> None:
+    assert set(restored_window.ui.design_actions) == {"classic", "tv", "my-club"}
+    assert checked_designs(restored_window) == ["tv"]
+
+
+@pytest.mark.usefixtures("designs")
+def test_unknown_design_marks_the_one_that_the_overlay_shows(
+    open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    write_state(tmp_path, {**SAVED_STATE, "style": "modern"})
+
+    assert checked_designs(open_window()) == ["classic"]
+
+
+@pytest.mark.usefixtures("designs")
+def test_chosen_design_is_saved_and_kept(
+    window: GUIScoreBoard, open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    window.ui.design_actions["my-club"].trigger()
+    assert read_state(tmp_path)["style"] == "my-club"
+
+    answer_dialog(QMessageBox.ButtonRole.AcceptRole)
+    window.ui.actionNewMatch.trigger()
+    assert read_state(tmp_path)["style"] == "my-club"
+    assert checked_designs(window) == ["my-club"]
+
+    assert checked_designs(open_window()) == ["my-club"]
+
+
+@pytest.mark.usefixtures("designs")
+def test_design_names_are_translated(window: GUIScoreBoard) -> None:
+    actions = window.ui.design_actions
+    assert window.ui.menuDesign.title() == "Diseño del overlay"
+    assert actions["tv"].text() == "Televisión"
+    assert actions["my-club"].text() == "My club"
+
+    window.ui.language_actions["en"].trigger()
+
+    assert window.ui.menuDesign.title() == "Overlay design"
+    assert actions["tv"].text() == "Television"
+    assert actions["my-club"].text() == "My club"
+
+
+def test_design_of_the_user_keeps_its_capital_letters(
+    open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    (tmp_path / "styles").mkdir()
+    (tmp_path / "styles" / "club-ABC.css").touch()
+
+    assert open_window().ui.design_actions["club-ABC"].text() == "Club ABC"
+
+
+def test_design_with_a_wrong_name_is_skipped_with_a_warning(
+    open_window: Callable[[], GUIScoreBoard],
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    (tmp_path / "styles").mkdir()
+    for name in ("classic", "peña"):
+        (tmp_path / "styles" / f"{name}.css").touch()
+
+    window = open_window()
+
+    assert set(window.ui.design_actions) == {"classic"}
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert "peña.css" in warnings[0]

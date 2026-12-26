@@ -1,5 +1,7 @@
 """Desktop application that controls the scoreboard shown in OBS."""
 
+import logging
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -26,6 +28,24 @@ from theme.language_manager import language_manager
 from theme.state import ThemeState
 from theme.theme import apply_theme
 
+logger = logging.getLogger(__name__)
+
+
+def _find_designs(folder: Path) -> list[str]:
+    """Return the names of the overlay designs: one CSS file for each."""
+    designs = []
+    for file in sorted(folder.glob("*.css")):
+        # The same names that overlay.js accepts.
+        if re.fullmatch(r"[a-zA-Z0-9-]+", file.stem):
+            designs.append(file.stem)
+        else:
+            logger.warning(
+                "Design %s skipped: use only letters without accents, "
+                "digits and hyphens in its name",
+                file.name,
+            )
+    return designs
+
 
 class GUIScoreBoard(QMainWindow):
     """Main scoreboard window that shows and controls a match."""
@@ -34,12 +54,12 @@ class GUIScoreBoard(QMainWindow):
         """Initialize the scoreboard window with UI setup and event connections.
 
         Args:
-            root_path: Folder of the state file, shared with the overlay
+            root_path: Folder of the overlay, with its designs and the state file
         """
         super().__init__()
         self.preferences = Preferences()
         language_manager.set_language(self.preferences.get("language"))
-        self.ui = ScoreboardUi(self)
+        self.ui = ScoreboardUi(self, designs=_find_designs(root_path / "styles"))
         self.match = Match()
         self._save_failed = False
         self._load_failed = False
@@ -74,6 +94,7 @@ class GUIScoreBoard(QMainWindow):
 
         self._apply_theme()
         self._setup_preference_menus()
+        self._setup_design_menu()
 
         self.match.subscribe(self._show_match)
         self.match.subscribe(self._save_match)
@@ -113,18 +134,38 @@ class GUIScoreBoard(QMainWindow):
             actions: Menu entry of each option
             apply: Called after saving the chosen option
         """
-        group = QActionGroup(self)
-        for value, action in actions.items():
-            action.setCheckable(True)
-            action.setChecked(value == self.preferences.get(name))
-            group.addAction(action)
 
-        def choose(chosen: QAction) -> None:
-            value = next(v for v, action in actions.items() if action == chosen)
+        def choose(value: str) -> None:
             self.preferences.set(name, value)
             apply()
 
-        group.triggered.connect(choose)
+        self._setup_options(actions, self.preferences.get(name), choose)
+
+    def _setup_design_menu(self) -> None:
+        """Let the user choose the overlay design, saved with the match."""
+        designs = self.ui.design_actions
+        saved = self.scoreboard.get_state()["style"]
+        # The overlay shows the default design instead of an unknown one.
+        active = saved if saved in designs else DEFAULT_STATE["style"]
+        self._setup_options(designs, active, self.scoreboard.set_style)
+
+    def _setup_options(
+        self, actions: dict[str, QAction], active: str, choose: Callable[[str], None]
+    ) -> None:
+        """Make menu entries exclusive, with a mark on the active one.
+
+        Args:
+            actions: Menu entry of each option
+            active: Option to mark
+            choose: Called with the option that the user picks
+        """
+        group = QActionGroup(self)
+        for value, action in actions.items():
+            action.setCheckable(True)
+            action.setChecked(value == active)
+            action.setData(value)
+            group.addAction(action)
+        group.triggered.connect(lambda action: choose(action.data()))
 
     def _apply_language(self) -> None:
         """Translate the window to the language in the preferences."""

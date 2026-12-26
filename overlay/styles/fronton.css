@@ -1,0 +1,91 @@
+/* Frontón: the green wall with its white lines, the red metal strip at the
+   bottom and the number plates of an old scoreboard. */
+
+body {
+  padding: 8px;
+}
+
+#scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, auto) repeat(var(--sets), 76px);
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border: 3px solid #f4f1e6;
+  border-bottom: 10px solid #b3261e;
+  border-radius: 4px;
+  background: #1d5c42;
+  color: #f4f1e6;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.header,
+.team {
+  display: contents;
+}
+
+.name {
+  display: block;
+  min-width: 170px;
+  padding: 15px 24px 15px 18px;
+}
+
+.team .name {
+  border-left: 12px solid var(--team-color);
+}
+
+.header > * {
+  padding-block: 8px;
+  border-bottom: 3px solid #f4f1e6;
+  font-size: 18px;
+  text-align: center;
+}
+
+.header .name {
+  padding-left: 30px;
+  text-align: left;
+}
+
+.header .current {
+  background: #f4f1e6;
+  color: #1d5c42;
+}
+
+/* A plate split in two halves, like the ones that were turned by hand. */
+.score {
+  display: grid;
+  margin: 5px 9px;
+  border-radius: 5px;
+  background-color: #17191b;
+  background-image: linear-gradient(
+    transparent calc(50% - 1px),
+    #000 calc(50% - 1px),
+    #000 calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+  color: rgba(244, 241, 230, 0.6);
+  place-items: center;
+}
+
+.score.current {
+  background-color: #f4f1e6;
+  background-image: linear-gradient(
+    transparent calc(50% - 1px),
+    #c9c4b2 calc(50% - 1px),
+    #c9c4b2 calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+  color: #17191b;
+}
+
+.score-updated {
+  animation: turn 0.4s ease-out;
+}
+
+@keyframes turn {
+  0% {
+    transform: perspective(200px) rotateX(-90deg);
+  }
+}

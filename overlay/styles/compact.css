@@ -1,0 +1,66 @@
+/* Compact: a small box for a corner. Only the sets played so far. */
+
+body {
+  padding: 12px;
+}
+
+#scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, auto) repeat(var(--sets), auto);
+  width: fit-content;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(17, 18, 22, 0.88);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.team {
+  display: contents;
+}
+
+/* Future sets: the ones after the current one. */
+.header,
+.current ~ .score {
+  display: none;
+}
+
+/* Always the first column, whatever the number of points in the row above. */
+.name {
+  grid-column: 1;
+  max-width: 220px;
+  padding: 11px 16px 11px 12px;
+  border-left: 6px solid var(--team-color);
+}
+
+.score {
+  display: grid;
+  min-width: 38px;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 18px;
+}
+
+.score.current {
+  min-width: 56px;
+  background: var(--team-color);
+  color: var(--team-text);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.team.visitor > * {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.score-updated {
+  animation: flash 0.6s ease-out;
+}
+
+@keyframes flash {
+  0% {
+    filter: brightness(2);
+  }
+}

@@ -68,17 +68,17 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 - [x] **O1. Conectar el estilo.** El JSON ya tiene un campo `style`, pero el overlay lo ignora: carga siempre `pelota.css`.
 - [x] **O2. Rehacer la estructura HTML** para que un mismo HTML sirva a todos los diseños. `modern.css` está escrito para otra estructura y hoy no se usa.
-- [ ] **O3. Varios diseños.** Propuesta inicial:
+- [x] **O3. Varios diseños.** Propuesta inicial:
   - **Clásico:** la tabla actual, pulida.
   - **Compacto:** barra pequeña para una esquina, con set actual y sets anteriores en pequeño.
   - **Televisión:** franja inferior ancha, con nombres grandes y animación al puntuar.
   - **Frontón:** estética propia de la pelota vasca.
-- [ ] **O4. Elegir el diseño desde la app** y verlo cambiar en OBS sin recargar.
+- [x] **O4. Elegir el diseño desde la app** y verlo cambiar en OBS sin recargar.
 - [x] **O5. Resaltar el set en juego.** El set actual ya está en el JSON (`current_set`).
 - [x] **O6. Texto legible con cualquier color.** Ahora es siempre negro, incluso sobre colores oscuros.
 - [x] **O7. Nombres largos** sin romper el diseño.
-- [ ] **O8. Fuente incluida en el proyecto.** Se pide "Inter", pero no se distribuye: cada equipo mostrará una distinta.
-- [ ] **O9. Página de vista previa** con todos los diseños y datos de ejemplo, útil también para las capturas del README.
+- [x] **O8. Fuente incluida en el proyecto.** Se pide "Inter", pero no se distribuye: cada equipo mostrará una distinta.
+- [x] **O9. Página de vista previa** con todos los diseños y datos de ejemplo, útil también para las capturas del README.
 
 ## Futuro
 
@@ -95,7 +95,6 @@ Fuera del alcance actual. Se apunta para que las decisiones de ahora no lo impid
 Se toman al llegar a la etapa en que hacen falta:
 
 - Licencia (R1).
-- Diseños definitivos del overlay (O3).
 
 ## Orden de trabajo
 

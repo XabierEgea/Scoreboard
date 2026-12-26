@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_STATE: dict[str, Any] = {
     "local": {"name": "LOCAL", "color": "#E53935", "sets": [0, 0, 0]},
     "visitor": {"name": "VISITOR", "color": "#1E88E5", "sets": [0, 0, 0]},
-    "style": "modern",
+    "style": "classic",
     "current_set": 1,
 }
 
@@ -210,10 +210,10 @@ class FileWriter:
         self._save_state()
 
     def set_style(self, style: str) -> None:
-        """Update overlay style.
+        """Update the design of the overlay.
 
         Args:
-            style: Style name
+            style: Name of a file in overlay/styles, without .css
         """
         self._state["style"] = style
         self._save_state()

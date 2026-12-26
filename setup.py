@@ -22,7 +22,7 @@ files_to_include = [
     "overlay/index.html",
     "overlay/scoreboard_state.json",
     "overlay/js/overlay.js",
-    "overlay/styles/base.css",
+    "overlay/base.css",
     "overlay/styles/classic.css",
     "secondary_windows/color_picker_dialog.py",
     "theme/qss/classic.qss",

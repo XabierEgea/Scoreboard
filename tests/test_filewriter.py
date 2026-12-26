@@ -14,13 +14,13 @@ from match import Team
 DEFAULT_STATE: dict[str, Any] = {
     "local": {"name": "LOCAL", "color": "#E53935", "sets": [0, 0, 0]},
     "visitor": {"name": "VISITOR", "color": "#1E88E5", "sets": [0, 0, 0]},
-    "style": "modern",
+    "style": "classic",
     "current_set": 1,
 }
 SAVED_STATE: dict[str, Any] = {
     "local": {"name": "Team 1", "color": "#FF0000", "sets": [15, 9, 0]},
     "visitor": {"name": "Aurrera", "color": "#00FF00", "sets": [12, 15, 3]},
-    "style": "classic",
+    "style": "tv",
     "current_set": 3,
 }
 
@@ -88,7 +88,7 @@ def test_completes_only_the_missing_fields(tmp_path: Path, state_file: Path) -> 
 
     assert state["local"] == {"name": "Team 1", "color": "#E53935", "sets": [9, 0, 0]}
     assert state["visitor"] == DEFAULT_STATE["visitor"]
-    assert state["style"] == "modern"
+    assert state["style"] == "classic"
 
 
 @pytest.mark.parametrize(
@@ -147,12 +147,12 @@ def test_changes_survive_a_reload(tmp_path: Path) -> None:
     writer.set_name(Team.VISITOR, "Aurrera")
     writer.set_color(Team.LOCAL, "#FF0000")
     writer.set_color(Team.VISITOR, "#00FF00")
-    writer.set_style("classic")
+    writer.set_style("tv")
 
     assert FileWriter(tmp_path).get_state() == {
         "local": {"name": "Team 1", "color": "#FF0000", "sets": [15, 0, 0]},
         "visitor": {"name": "Aurrera", "color": "#00FF00", "sets": [0, 0, 7]},
-        "style": "classic",
+        "style": "tv",
         "current_set": 3,
     }
 
@@ -186,7 +186,7 @@ def test_full_reset_restores_both_teams(tmp_path: Path, state_file: Path) -> Non
     FileWriter(tmp_path).reset()
 
     # The style belongs to the overlay, not to the match, so it is kept.
-    assert read_json(state_file) == {**DEFAULT_STATE, "style": "classic"}
+    assert read_json(state_file) == {**DEFAULT_STATE, "style": "tv"}
 
 
 def test_returned_state_is_independent(tmp_path: Path) -> None:

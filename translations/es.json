@@ -4,6 +4,7 @@
     "options": "Opciones",
     "new_match": "Partido nuevo",
     "language": "Idioma",
+    "design": "Diseño del overlay",
     "mode": "Modo",
     "style": "Estilo",
     "dark": "Oscuro",
@@ -25,6 +26,12 @@
     "save_error": "No se ha podido guardar: el overlay no está actualizado",
     "load_error": "No se ha podido leer el partido guardado.",
     "backup": "Copia:"
+  },
+  "designs": {
+    "classic": "Clásico",
+    "compact": "Compacto",
+    "tv": "Televisión",
+    "fronton": "Frontón"
   },
   "new_match": {
     "title": "Partido nuevo",

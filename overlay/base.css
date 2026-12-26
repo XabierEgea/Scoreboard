@@ -3,6 +3,13 @@
    --local-color, --visitor-color     team colors
    --local-text, --visitor-text       black or white, readable on each one */
 
+/* Included, so every computer shows the same letters. */
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  src: url("fonts/InterVariable.woff2") format("woff2");
+}
+
 * {
   box-sizing: border-box;
 }

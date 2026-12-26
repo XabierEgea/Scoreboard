@@ -1,5 +1,7 @@
 """Widgets, layout and texts of the main window."""
 
+from collections.abc import Sequence
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QFont
 from PySide6.QtWidgets import (
@@ -87,13 +89,15 @@ def _set_controls(previous_set: QPushButton, next_set: QPushButton) -> QVBoxLayo
 class ScoreboardUi:
     """Builds the main window and gives access to its widgets."""
 
-    def __init__(self, window: QMainWindow) -> None:
+    def __init__(self, window: QMainWindow, designs: Sequence[str]) -> None:
         """Create the widgets and place them in the window.
 
         Args:
             window: The window to fill.
+            designs: Names of the overlay designs, for their menu.
         """
         self._window = window
+        self._designs = designs
         self._create_widgets()
         self._create_menus()
         self._create_layout()
@@ -141,11 +145,18 @@ class ScoreboardUi:
             for code, name in language_manager.get_available_languages().items()
         }
 
+        self.menuDesign = QMenu(self.menuOptions)
+        self.design_actions = {
+            name: self.menuDesign.addAction(name) for name in self._designs
+        }
+
         self.menuOptions.addAction(self.actionNewMatch)
+        self.menuOptions.addSeparator()
+        self.menuOptions.addMenu(self.menuDesign)
+        self.menuOptions.addAction(self.actionColors)
         self.menuOptions.addSeparator()
         self.menuOptions.addMenu(self.menuMode)
         self.menuOptions.addMenu(self.menuStyle)
-        self.menuOptions.addAction(self.actionColors)
         self.menuOptions.addMenu(self.menuLanguage)
         self._window.menuBar().addMenu(self.menuOptions)
 
@@ -216,6 +227,11 @@ class ScoreboardUi:
         self.actionClassic.setText(text("menu.classic", "Classic"))
         self.actionColors.setText(text("menu.colors", "Colors"))
         self.menuLanguage.setTitle(text("menu.language", "Language"))
+        self.menuDesign.setTitle(text("menu.design", "Overlay design"))
+        for name, action in self.design_actions.items():
+            # A design added by the user has no translation: show its file name.
+            label = name[0].upper() + name[1:].replace("-", " ")
+            action.setText(text(f"designs.{name}", label))
 
         self.local_label.setText(text("scoreboard.local", "LOCAL"))
         self.visitor_label.setText(text("scoreboard.visitor", "VISITOR"))

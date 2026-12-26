@@ -15,6 +15,13 @@ const INITIAL_STATE = {
   current_set: 1,
 };
 
+// Shown by preview.html, with index.html?preview=<style>.
+const SAMPLE_STATE = {
+  local: { name: "Team 1", color: "#E53935", sets: [15, 11, 0] },
+  visitor: { name: "Team 2", color: "#1E88E5", sets: [12, 9, 0] },
+  current_set: 2,
+};
+
 /* ===============================
    STATE FILE
 ================================ */
@@ -67,14 +74,19 @@ function readableTextColor(background) {
 
 let requestedStyle = null;
 
-/** Load styles/<style>.css. An unknown style uses the default design. */
+/**
+ * Load styles/<style>.css. An unknown style uses the default design.
+ * Return whether the design changes.
+ */
 function applyStyle(style) {
   const isName = typeof style === "string" && /^[a-z0-9-]+$/i.test(style);
   const name = isName ? style : DEFAULT_STYLE;
-  if (name !== requestedStyle) {
-    requestedStyle = name;
-    loadDesign(name, name);
+  if (name === requestedStyle) {
+    return false;
   }
+  requestedStyle = name;
+  loadDesign(name, name);
+  return true;
 }
 
 /** Replace the design once the new one is ready, so it never shows without. */
@@ -119,6 +131,13 @@ function getCells(row, className, count) {
   return cells;
 }
 
+/** Without this, a point still marked would be animated when shown again. */
+function stopAnimations() {
+  document
+    .querySelectorAll(".score-updated")
+    .forEach((cell) => cell.classList.remove("score-updated"));
+}
+
 function updateScore(cell, points, animate) {
   const text = String(points);
   if (cell.textContent === text) {
@@ -126,7 +145,9 @@ function updateScore(cell, points, animate) {
   }
   const isNew = cell.textContent === "";
   cell.textContent = text;
-  if (animate && !isNew) {
+  // Some designs hide sets, and a hidden cell never ends its animation.
+  const isVisible = cell.getClientRects().length > 0;
+  if (animate && !isNew && isVisible) {
     cell.classList.remove("score-updated");
     void cell.offsetWidth; // Restarts the animation if it was still running.
     cell.classList.add("score-updated");
@@ -139,12 +160,20 @@ function markCurrent(cells, currentSet) {
   );
 }
 
+let shownSet = null;
+
 function render(state, animate) {
   const root = document.documentElement;
   const setCount = state.local.sets.length;
   const currentSet = state.current_set ?? 1;
 
-  applyStyle(state.style);
+  const designChanges = applyStyle(state.style);
+  if (designChanges || currentSet !== shownSet) {
+    stopAnimations();
+    shownSet = currentSet;
+  }
+  // The old design and the new one would both animate the same point.
+  const animateScores = animate && !designChanges;
   root.style.setProperty("--sets", setCount);
 
   const setNumbers = getCells(document.querySelector(".header"), "set", setCount);
@@ -159,8 +188,10 @@ function render(state, animate) {
     const row = document.querySelector(`.team.${team}`);
     row.querySelector(".name").textContent = name;
     const scores = getCells(row, "score", setCount);
-    scores.forEach((cell, index) => updateScore(cell, sets[index], animate));
-    markCurrent(scores, currentSet);
+    markCurrent(scores, currentSet); // First: it decides which cells are hidden.
+    scores.forEach((cell, index) =>
+      updateScore(cell, sets[index], animateScores)
+    );
   }
 }
 
@@ -181,5 +212,14 @@ async function update() {
   setTimeout(update, UPDATE_INTERVAL);
 }
 
-render(INITIAL_STATE, false);
-update();
+document.addEventListener("animationend", (event) =>
+  event.target.classList.remove("score-updated")
+);
+
+const previewStyle = new URLSearchParams(location.search).get("preview");
+if (previewStyle) {
+  render({ ...SAMPLE_STATE, style: previewStyle }, false);
+} else {
+  render(INITIAL_STATE, false);
+  update();
+}

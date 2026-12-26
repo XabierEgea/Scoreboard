@@ -42,7 +42,7 @@ class OverlayPage:
 
     def __init__(self, qtbot: QtBot, folder: Path, port: int) -> None:
         self._qtbot = qtbot
-        self._url = QUrl(f"http://127.0.0.1:{port}/index.html")
+        self._address = f"http://127.0.0.1:{port}"
         self.folder = folder
         self.view = QWebEngineView()
         self.view.resize(800, 200)
@@ -62,9 +62,9 @@ class OverlayPage:
     def write(self, state: dict[str, Any]) -> None:
         self.write_text(json.dumps(state))
 
-    def open(self) -> None:
+    def open(self, file: str = "index.html") -> None:
         with self._qtbot.waitSignal(self.view.loadFinished, timeout=15000):
-            self.view.load(self._url)
+            self.view.load(QUrl(f"{self._address}/{file}"))
         self.view.show()
 
     def run(self, script: str) -> Any:
@@ -121,6 +121,10 @@ def open_overlay(page: OverlayPage) -> Callable[[dict[str, Any]], OverlayPage]:
         page.wait_for(
             "document.querySelector('.team.local .name').textContent",
             state["local"]["name"],
+        )
+        page.wait_for(
+            "document.querySelector('link.design')?.href.split('/').pop()",
+            f"{state['style']}.css",
         )
         return page
 

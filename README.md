@@ -71,6 +71,21 @@ El overlay empezará a mostrar la puntuación en tiempo real. Cada vez que modif
 
 ---
 
+## Diseños del overlay
+
+Se eligen en **Opciones > Diseño del overlay** y OBS cambia al momento. Para verlos todos con datos de ejemplo, abre `overlay/preview.html` en el navegador.
+
+| Diseño | Archivo | Pensado para |
+|---|---|---|
+| Clásico | `classic.css` | Tabla con todos los sets |
+| Compacto | `compact.css` | Una esquina de la pantalla |
+| Televisión | `tv.css` | Franja en la parte inferior |
+| Frontón | `fronton.css` | Estética de la pelota vasca |
+
+**Crear uno propio:** añade un archivo CSS a `overlay/styles/`, con letras sin tilde, números y guiones en el nombre, y reinicia la aplicación. El HTML es el mismo para todos; `overlay/base.css` explica las variables disponibles.
+
+---
+
 ## Estructura del proyecto
 
 ```
@@ -82,10 +97,12 @@ Scoreboard/
 ├── overlay/
 │   ├── index.html         # Overlay para OBS
 │   ├── scoreboard_state.json  # Estado compartido (escrito por la app)
+│   ├── preview.html       # Vista previa de todos los diseños
+│   ├── base.css           # Estilos comunes a todos los diseños
+│   ├── fonts/             # Fuente Inter, con su licencia (OFL)
 │   ├── js/overlay.js      # Lógica de actualización del overlay
 │   └── styles/
-│       ├── base.css       # Común a todos los diseños
-│       └── classic.css    # Diseño por defecto
+│       └── *.css          # Un archivo por diseño
 ├── theme/                 # Sistema de temas (modo claro/oscuro, estilos)
 ├── translations/          # Traducciones (es/en)
 └── requirements.txt

@@ -1,0 +1,112 @@
+/* Television: a wide bar for the bottom of the screen, one team on each side. */
+
+body {
+  display: flex;
+  height: 100vh;
+  padding: 16px;
+  align-items: flex-end;
+}
+
+#scoreboard {
+  display: flex;
+  width: 100%;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(13, 15, 20, 0.92);
+  color: #fff;
+  line-height: 1;
+}
+
+/* The set number goes between the teams. */
+.header {
+  display: flex;
+  order: 2;
+  width: 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.header .name {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  /* Balances the space after the last letter. */
+  text-indent: 0.15em;
+}
+
+.header .set {
+  display: none;
+}
+
+.header .set.current {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.team {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  align-items: stretch;
+}
+
+.team.local {
+  order: 1;
+}
+
+/* A mirror of the local team, so both scores are next to the center. */
+.team.visitor {
+  order: 3;
+  flex-direction: row-reverse;
+}
+
+.team .name {
+  flex: 1;
+  padding: 0 16px;
+  background: var(--team-color);
+  color: var(--team-text);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 84px;
+}
+
+.team.visitor .name {
+  text-align: right;
+}
+
+.score {
+  display: grid;
+  width: 28px;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.score.current {
+  width: 76px;
+  color: #fff;
+  font-size: 54px;
+  font-weight: 800;
+}
+
+/* Future sets: the ones after the current one. */
+.current ~ .score {
+  display: none;
+}
+
+.score-updated {
+  animation: rise 0.35s ease-out;
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
