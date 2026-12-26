@@ -120,8 +120,7 @@ def test_replaces_only_the_invalid_value(
 
 def test_changes_survive_a_reload(tmp_path: Path) -> None:
     writer = FileWriter(tmp_path)
-    writer.set_local_set_score(1, 15)
-    writer.set_visitor_set_score(3, 7)
+    writer.set_scores(local=[15, 0, 0], visitor=[0, 0, 7])
     writer.set_local_name("Team 1")
     writer.set_visitor_name("Aurrera")
     writer.set_local_color("#FF0000")
@@ -156,20 +155,6 @@ def test_empty_name_falls_back_to_the_default(tmp_path: Path, state_file: Path) 
     saved = read_json(state_file)
     assert saved["local"]["name"] == "LOCAL"
     assert saved["visitor"]["name"] == "VISITOR"
-
-
-@pytest.mark.parametrize("set_number", [-1, 0, 4])
-def test_ignores_scores_for_sets_out_of_range(
-    tmp_path: Path, state_file: Path, set_number: int
-) -> None:
-    write_json(state_file, SAVED_STATE)
-    writer = FileWriter(tmp_path)
-
-    writer.set_local_set_score(set_number, 5)
-    writer.set_visitor_set_score(set_number, 5)
-
-    assert read_json(state_file) == SAVED_STATE
-    assert writer.get_local_set_score(set_number) == 0
 
 
 def test_score_reset_keeps_names_and_colors(tmp_path: Path, state_file: Path) -> None:
@@ -211,7 +196,7 @@ def test_failed_write_keeps_the_previous_file(tmp_path: Path, state_file: Path) 
     writer = FileWriter(tmp_path)
 
     with patch("filewriter.json.dump", side_effect=fail_halfway):
-        writer.set_local_set_score(1, 3)
+        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0])
 
     assert read_json(state_file) == SAVED_STATE
     assert list(tmp_path.iterdir()) == [state_file]
@@ -232,7 +217,7 @@ def test_retries_when_the_file_is_briefly_locked(
         real_replace(source, target)
 
     with patch("os.replace", side_effect=locked_once):
-        writer.set_local_set_score(1, 3)
+        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0])
 
     assert len(attempts) == 2
     assert read_json(state_file)["local"]["sets"] == [3, 0, 0]
@@ -249,7 +234,7 @@ def test_reports_failure_when_the_file_stays_locked(
         patch("os.replace", side_effect=PermissionError(13, "File in use")),
         patch("time.sleep"),
     ):
-        writer.set_local_set_score(1, 3)
+        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0])
 
     assert results == [False]
     assert read_json(state_file) == SAVED_STATE

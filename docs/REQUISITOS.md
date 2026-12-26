@@ -2,6 +2,8 @@
 
 Objetivo: dejar el repositorio listo para presentarlo en público, con tests y con un overlay más visual en varias versiones.
 
+Alcance actual: una versión que funcione y se pueda enseñar como portfolio. Lo que queda para después está en "Futuro".
+
 Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobado ejecutando el código; **[L]** = detectado leyendo el código, sin ejecutar.
 
 ## 1. Fallos que corregir
@@ -10,7 +12,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 - [ ] **F1. `setup.py` borra carpetas fuera del repositorio.** [L] `ROOT_DIR` es la carpeta *padre* del proyecto, así que el script elimina `../build` y `../dist` enteras, sean de quien sean. No ejecutarlo hasta corregirlo.
 - [x] **F2. La app depende de `pyparsing` por error.** [L] `scoreboard.py` hace `from pyparsing import Path` en vez de `from pathlib import Path`. `pyparsing` no está en `requirements.txt`: en una instalación limpia, la app no arranca.
-- [ ] **F3. Se puede pasar del set 3.** [C] "Siguiente set" no tiene límite: llega al set 5, 6... y los puntos sumados ahí se ven en la app, pero no se guardan ni llegan al overlay.
+- [x] **F3. Se puede pasar del set 3.** [C] "Siguiente set" no tiene límite: llega al set 5, 6... y los puntos sumados ahí se ven en la app, pero no se guardan ni llegan al overlay.
 - [ ] **F4. Al abrir la app se pierde el partido.** [C] El arranque borra nombres, colores y puntos. Si la app se cierra en directo, no se puede recuperar el marcador.
 - [ ] **F5. El ejecutable no puede funcionar tal como está.** [L] `setup.py` busca `Scoreboard.py` (el archivo es `scoreboard.py`, falla en Linux), no incluye en el paquete los datos (traducciones, estilos, overlay) y exige que la carpeta se llame `Scoreboard`. También copia `overlay/scoreboard_state.json`, que ya no está en git (R3) y no existe en un clon limpio hasta abrir la app.
 
@@ -31,10 +33,10 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 ## 2. Malas prácticas
 
-- [ ] **P1. Lógica mezclada con la interfaz.** Las reglas del partido viven en la ventana, y puntos y set están duplicados entre ventana y `FileWriter`. Sacarlas a una clase sin Qt; es lo que permite probarlas bien.
+- [x] **P1. Lógica mezclada con la interfaz.** Las reglas del partido viven en la ventana, y puntos y set están duplicados entre ventana y `FileWriter`. Sacarlas a una clase sin Qt; es lo que permite probarlas bien.
 - [ ] **P2. Código repetido** para local y visitante en casi todos los métodos.
-- [ ] **P3. Reglas fijas en el código.** Los 3 sets se repiten en Python, JS y HTML; el máximo de 15 puntos está en la ventana.
-- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/desing/inputs.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz, `change_set()` e imports sin usar.
+- [ ] **P3. Reglas fijas en el código.** Los 3 sets se repiten en Python, JS y HTML; los puntos de cada set, en `match.py`.
+- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/desing/inputs.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar.
 - [ ] **P5. Erratas en nombres:** `desing`, `subtrac_visitor`, `proyect_folder`.
 - [ ] **P6. Faltan type hints** en gran parte del código; hay `print` en lugar de `logging` y se usa `exec_()`, ya obsoleto.
 - [ ] **P7. `setup.py` no es un `setup.py`.** El nombre está reservado por convención para instalar paquetes; renombrar a algo como `build.py`.
@@ -55,7 +57,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 ## 4. Tests
 
 - [x] **T1. Estado (`FileWriter`):** carga, guardado, valores por defecto, JSON corrupto o incompleto, tildes y eñes.
-- [ ] **T2. Reglas del partido:** límites de 0 y máximo, cambio de set en ambos extremos, conservación de puntos al volver a un set, reinicio.
+- [x] **T2. Reglas del partido:** límites de 0 y máximo, cambio de set en ambos extremos, conservación de puntos al volver a un set, reinicio.
 - [ ] **T3. Traducciones:** `es.json` y `en.json` tienen las mismas claves; clave inexistente devuelve el valor por defecto.
 - [ ] **T4. Tema:** modos y estilos válidos e inválidos; ningún `.qss` llega a Qt con marcadores sin sustituir.
 - [ ] **T5. Interfaz:** los botones actualizan pantalla y archivo; Cancelar no cambia colores.
@@ -77,6 +79,16 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [ ] **O8. Fuente incluida en el proyecto.** Se pide "Inter", pero no se distribuye: cada equipo mostrará una distinta.
 - [ ] **O9. Página de vista previa** con todos los diseños y datos de ejemplo, útil también para las capturas del README.
 
+## Futuro
+
+Fuera del alcance actual. Se apunta para que las decisiones de ahora no lo impidan.
+
+- [ ] **X1. Reglas configurables.** En pala se juegan dos sets a 15 y, si hay empate, un tercero a 10. La app ya usa esos puntos, pero no se pueden cambiar ni detecta el empate o quién gana.
+- [ ] **X2. Otros deportes.** Fútbol y baloncesto no tienen sets; el tenis sí, pero puntúa de otra forma.
+- [ ] **X3. Deportes propios.** Que cada usuario pueda definir el suyo.
+- [ ] **X4. Control desde el móvil.** Si llega desde otro hilo (por ejemplo, un servidor web), sus órdenes deben pasar antes por el hilo de Qt, porque `Match` avisa a la ventana directamente.
+- [ ] **X5. Control desde un teclado personalizado.**
+
 ## Decisiones pendientes
 
 Se toman al llegar a la etapa en que hacen falta:
@@ -84,7 +96,6 @@ Se toman al llegar a la etapa en que hacen falta:
 - Licencia (R1).
 - Qué hacer al arrancar con un partido guardado: recuperarlo siempre o preguntar (F4).
 - Diseños definitivos del overlay (O3).
-- Si se añaden otros deportes o reglas configurables (P3).
 
 ## Orden de trabajo
 

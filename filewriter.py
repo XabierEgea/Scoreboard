@@ -143,57 +143,16 @@ class FileWriter:
                     raise
                 time.sleep(_REPLACE_RETRY_SECONDS)
     
-    def change_set(self, set_number: int) -> None:
-        """Change the current set number.
+    def set_scores(self, local: list[int], visitor: list[int]) -> None:
+        """Update the points of every set for both teams, in a single save.
         
         Args:
-            set_number (int): Set number (1-3)
+            local: Local team points, one value per set
+            visitor: Visitor team points, one value per set
         """
-        # This method is now managed by the set score methods
-        # Sets are now part of the sets array
-        pass
-    
-    def set_local_set_score(self, set_number: int, points: int) -> None:
-        """Update local team score for a specific set.
-        
-        Args:
-            set_number (int): Set number (1-3, 0-indexed to 0-2 in array)
-            points (int): New points value
-        """
-        if 1 <= set_number <= 3:
-            self._state["local"]["sets"][set_number - 1] = points
-            self._save_state()
-    
-    def set_visitor_set_score(self, set_number: int, points: int) -> None:
-        """Update visitor team score for a specific set.
-        
-        Args:
-            set_number (int): Set number (1-3, 0-indexed to 0-2 in array)
-            points (int): New points value
-        """
-        if 1 <= set_number <= 3:
-            self._state["visitor"]["sets"][set_number - 1] = points
-            self._save_state()
-    
-    def set_local_value(self, set_number: int, points: int) -> None:
-        """Update local team points (deprecated - use set_local_set_score).
-        
-        Args:
-            set_number (int): Set number (1-3)
-            points (int): New points value
-        """
-        # Backwards compatibility: sets the first set
-        self.set_local_set_score(set_number, points)
-    
-    def set_visiting_value(self, set_number: int, points: int) -> None:
-        """Update visitor team points (deprecated - use set_visitor_set_score).
-        
-        Args:
-            set_number (int): Set number (1-3)
-            points (int): New points value
-        """
-        # Backwards compatibility: sets the first set
-        self.set_visitor_set_score(set_number, points)
+        self._state["local"]["sets"] = list(local)
+        self._state["visitor"]["sets"] = list(visitor)
+        self._save_state()
     
     def set_local_color(self, color: str) -> None:
         """Update local team color.
@@ -252,25 +211,6 @@ class FileWriter:
         self._state["visitor"]["name"] = name
         self._save_state()
 
-    def get_local_set_score(self, set_number: int) -> int:
-        """Get local team score for a specific set.
-        
-        Args:
-            set_number (int): Set number (1-3)"""
-        if 1 <= set_number <= 3:
-            return self._state["local"]["sets"][set_number - 1]
-        return 0
-    
-    def get_visitor_set_score(self, set_number: int) -> int:
-        """Get visitor team score for a specific set.
-        
-        Args:
-            set_number (int): Set number (1-3)
-        """
-        if 1 <= set_number <= 3:
-            return self._state["visitor"]["sets"][set_number - 1]
-        return 0
-    
     def reset_scores(self, values="scores") -> None:
         """Reset all scores to zero."""
         for team in ("local", "visitor"):

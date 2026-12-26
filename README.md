@@ -3,7 +3,7 @@
 Aplicación de marcador en tiempo real diseñada para emisiones en **OBS Studio**. Incluye una interfaz de escritorio para controlar la puntuación y un overlay HTML que se actualiza automáticamente en la retransmisión.
 
 > **⚠️ Estado: Beta**
-> El proyecto está en desarrollo activo. Actualmente solo está implementado para **pelota vasca** (3 sets, máximo 15 puntos por set). Faltan funcionalidades y puede haber cambios importantes en futuras versiones.
+> El proyecto está en desarrollo activo. Actualmente solo está implementado para **pelota vasca** (pala: dos sets a 15 puntos y un tercero a 10). Faltan funcionalidades y puede haber cambios importantes en futuras versiones.
 
 ---
 
@@ -72,6 +72,7 @@ El overlay empezará a mostrar la puntuación en tiempo real. Cada vez que modif
 ```
 Scoreboard/
 ├── scoreboard.py          # Aplicación de escritorio (punto de entrada)
+├── match.py               # Reglas y puntos del partido
 ├── filewriter.py          # Gestión del estado en JSON
 ├── overlay/
 │   ├── index.html         # Overlay para OBS
@@ -90,6 +91,6 @@ Scoreboard/
 
 | Deporte | Sets | Puntos por set |
 |---|---|---|
-| Pelota vasca | 3 | 15 |
+| Pelota vasca (pala) | 3 | 15, 15 y 10 |
 
 Se prevé añadir soporte para otros deportes en versiones futuras.
