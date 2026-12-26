@@ -8,18 +8,17 @@ El sistema de traducción utiliza archivos JSON en la carpeta `translations/` pa
 
 ```
 gui_files/
-├── ui_scoreboard.py           # Generado por Qt Designer (NO modificar)
+├── scoreboard_ui.py           # Ventana principal: distribución y textos
 ├── ui_color_selector.py       # Generado por Qt Designer (NO modificar)
-├── scoreboard_wrapper.py       # Wrapper - Aquí va la lógica de traducciones
 └── color_selector_wrapper.py   # Wrapper - Aquí va la lógica de traducciones
 ```
 
 ## ⚠️ IMPORTANTE
 
-Los archivos `ui_*.py` son generados automáticamente por Qt Designer. **NO deben ser modificados manualmente**, ya que se sobrescriben cada vez que regeneras el UI.
+`ui_color_selector.py` es generado automáticamente por Qt Designer. **NO debe ser modificado manualmente**, ya que se sobrescribe cada vez que regeneras el UI.
 
-Para agregar traducciones o lógica personalizada, usa siempre los archivos `*_wrapper.py`:
-- `scoreboard_wrapper.py` → Traducciones para la ventana principal
+Para agregar traducciones, usa:
+- `scoreboard_ui.py`, método `retranslate` → Traducciones para la ventana principal
 - `color_selector_wrapper.py` → Traducciones para el diálogo de colores
 
 ## Agregar un nuevo idioma
@@ -51,17 +50,7 @@ Crea un archivo JSON en `translations/` con el código del idioma (ej: `fr.json`
 
 ### Paso 2: Usar el idioma en la aplicación
 
-Reinicia la aplicación y elígelo en **Opciones > Idioma**. La elección se recuerda. También se puede cambiar desde el código Python:
-
-```python
-from theme.language_manager import language_manager
-
-# Cambiar al idioma
-language_manager.set_language("fr")
-
-# Obtener una traducción
-texto = language_manager.get("scoreboard.local", "LOCAL")
-```
+Reinicia la aplicación y elígelo en **Opciones > Idioma**. La elección se recuerda.
 
 ## Estructura de las claves de traducción
 

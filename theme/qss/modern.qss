@@ -1,8 +1,30 @@
 /* Names in braces are replaced with the colors of the current mode in theme.py. */
+#card {
+    background-color: {surface};
+    border: 1px solid {border};
+    border-radius: 16px;
+}
+
 QPushButton {
     background-color: {surface};
     color: {text_primary};
+    border: 2px solid {border};
+    border-radius: 10px;
+    padding: 8px 16px;
+}
+
+QLineEdit {
+    background-color: {background};
+    color: {text_primary};
     border: 1px solid {border};
     border-radius: 8px;
-    padding: 8px 16px;
+    padding: 4px 8px;
+}
+
+QLineEdit:focus {
+    border-color: {primary};
+}
+
+QPushButton:focus {
+    border-color: {text_primary};
 }

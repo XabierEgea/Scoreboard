@@ -17,13 +17,12 @@ from PySide6.QtGui import QFont
 
 from theme.theme import apply_theme
 from theme.state import ThemeState
-from theme.theme import apply_theme, setup_theme
 from theme.dynamic_colors import apply_dynamic_colors, update_colors_from_dialog
 from theme.language_manager import language_manager
 from filewriter import DEFAULT_STATE, FileWriter
 from match import Match, Team
 from preferences import Preferences
-from gui_files.scoreboard_wrapper import Ui_ScoreboardWrapper
+from gui_files.scoreboard_ui import ScoreboardUi
 from secondary_windows.color_picker_dialog import ColorPickerDialog
 
 
@@ -40,9 +39,7 @@ class GUIScoreBoard(QMainWindow):
         super(GUIScoreBoard, self).__init__()
         self.preferences = Preferences()
         language_manager.set_language(self.preferences.get("language"))
-        # Load UI file
-        self.ui = Ui_ScoreboardWrapper()
-        self.ui.setupUi(self)
+        self.ui = ScoreboardUi(self)
         self.match = Match()
         self._save_failed = False
         self._load_failed = False
@@ -76,8 +73,6 @@ class GUIScoreBoard(QMainWindow):
             lambda text: self.scoreboard.set_visitor_name(text)
         )
 
-        # Setup theme
-        setup_theme(self.ui)
         self._apply_theme()
         self._setup_preference_menus()
 
@@ -135,7 +130,7 @@ class GUIScoreBoard(QMainWindow):
     def _apply_language(self) -> None:
         """Translate the window to the language in the preferences."""
         language_manager.set_language(self.preferences.get("language"))
-        self.ui.retranslateUi(self)
+        self.ui.retranslate()
         self._show_warnings()
 
     def _show_warnings(self) -> None:

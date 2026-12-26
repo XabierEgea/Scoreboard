@@ -16,6 +16,7 @@
     "local": "LOCAL",
     "visitor": "VISITOR",
     "set": "SET",
+    "team_name": "Team name",
     "add": "+1",
     "subtract": "-1",
     "next_set": "NEXT SET",

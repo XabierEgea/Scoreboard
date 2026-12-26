@@ -11,5 +11,9 @@ def create_palette(colors) -> QPalette:
     p.setColor(QPalette.Button, QColor(colors.SURFACE))
     p.setColor(QPalette.ButtonText, QColor(colors.TEXT_PRIMARY))
     p.setColor(QPalette.Highlight, QColor(colors.PRIMARY))
+    p.setColor(QPalette.HighlightedText, QColor("#FFFFFF"))
+    p.setColor(QPalette.PlaceholderText, QColor(colors.TEXT_SECONDARY))
+    p.setColor(QPalette.ToolTipBase, QColor(colors.SURFACE))
+    p.setColor(QPalette.ToolTipText, QColor(colors.TEXT_PRIMARY))
 
     return p

@@ -1,21 +1,15 @@
+/* Names in braces are replaced with the colors of the current mode in theme.py. */
+#card {
+    background-color: {surface};
+    border: 1px solid {border};
+}
+
 QPushButton {
+    border: 2px solid {border};
     border-radius: 2px;
     padding: 4px 10px;
 }
 
-/* mismos roles, otro diseño */
-QPushButton[role="local"] {
-    background-color: #2E5A88;
-}
-
-QPushButton[role="visitor"] {
-    background-color: #6A3E99;
-}
-
-QPushButton[role="set"] {
-    background-color: #2E7D32;
-}
-
-QPushButton[role="danger"] {
-    background-color: #B71C1C;
+QPushButton:focus {
+    border-color: {text_primary};
 }

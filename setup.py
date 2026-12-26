@@ -18,7 +18,7 @@ init = "__init__.py"
 
 files_to_include = [
     "assets/icon.ico",
-    "gui_files/ui_scoreboard.py",
+    "gui_files/scoreboard_ui.py",
     "gui_files/ui_color_selector.py",
     "overlay/index.html",
     "overlay/scoreboard_state.json",
@@ -28,11 +28,7 @@ files_to_include = [
     "secondary_windows/color_picker_dialog.py",
     "theme/colors/base_dark.py",
     "theme/colors/base_light.py",
-    "theme/colors/roles.py",
     "theme/components/button.py",
-    "theme/desing/button.py",
-    "theme/desing/inputs.py",
-    "theme/desing/text.py",
     "theme/qss/classic.qss",
     "theme/qss/modern.qss",
     f"theme/{init}",

@@ -36,8 +36,8 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **P1. Lógica mezclada con la interfaz.** Las reglas del partido viven en la ventana, y puntos y set están duplicados entre ventana y `FileWriter`. Sacarlas a una clase sin Qt; es lo que permite probarlas bien.
 - [ ] **P2. Código repetido** para local y visitante en casi todos los métodos.
 - [ ] **P3. Reglas fijas en el código.** Los 3 sets se repiten en Python, JS y HTML; los puntos de cada set, en `match.py`.
-- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/desing/inputs.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests. Los colores por `role` (`_setup_roles`, `ThemeState.role_colors`, `theme/colors/roles.py` y las reglas de `classic.qss`) quedan siempre tapados por los colores dinámicos.
-- [ ] **P5. Erratas en nombres:** `desing`, `subtrac_visitor`, `proyect_folder`.
+- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests.
+- [ ] **P5. Erratas en nombres:** `subtrac_visitor`, `proyect_folder`.
 - [ ] **P6. Faltan type hints** en gran parte del código; hay `print` en lugar de `logging` y se usa `exec_()`, ya obsoleto.
 - [ ] **P7. `setup.py` no es un `setup.py`.** El nombre está reservado por convención para instalar paquetes; renombrar a algo como `build.py`.
 
@@ -51,7 +51,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [ ] **R6. README con capturas o GIF** de la app y del overlay en OBS, y versión en inglés si se busca más público.
 - [ ] **R7. Integración continua** en GitHub Actions: ruff y pytest en cada push.
 - [x] **R8. Selector de idioma en el menú.** Las traducciones existen, pero la interfaz no permite cambiar de idioma.
-- [ ] **R11. Mejorar el aspecto de la ventana.** Puntos y número de set grandes y centrados, texto legible sobre cualquier color de botón y botones centrados bajo su título.
+- [x] **R11. Mejorar el aspecto de la ventana.** Puntos y número de set grandes y centrados, texto legible sobre cualquier color de botón y botones centrados bajo su título.
 - [ ] **R9. `docs/ARCHITECTURE.md`** con el mapa del proyecto.
 - [ ] **R10. Aclarar el deporte.** El README dice pelota vasca y `CLAUDE.md` dice voleibol.
 

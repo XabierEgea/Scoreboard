@@ -7,15 +7,16 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from preferences import Preferences
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QColor, QPalette
-from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
+from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QMessageBox, QPushButton
 from pytestqt.qtbot import QtBot
 
 from match import Team
+from preferences import Preferences
 from scoreboard import GUIScoreBoard
 from secondary_windows.color_picker_dialog import ColorPickerDialog
+from theme.colors_light import LightColors
 from theme.language_manager import language_manager
 
 SAVED_STATE: dict[str, Any] = {
@@ -393,7 +394,7 @@ def test_opening_the_window_applies_the_saved_theme(
 
     assert qapp.styleSheet() == style_sheet
     assert qapp.palette().color(QPalette.ColorRole.Window).name() == background_color
-    assert background_color == "#f5f5f5"
+    assert background_color == LightColors.BACKGROUND.lower()
     assert window.ui.actionLight.isChecked()
     assert window.ui.actionClassic.isChecked()
 
@@ -456,3 +457,135 @@ def test_menu_marks_only_the_active_options(window: GUIScoreBoard) -> None:
     assert ui.language_actions["en"].isChecked()
     assert not ui.language_actions["es"].isChecked()
     assert Preferences().get("language") == "en"
+
+
+# Appearance
+
+
+def score_labels(window: GUIScoreBoard) -> list[QLabel]:
+    ui = window.ui
+    return [ui.local_points_label, ui.set_number_label, ui.visitor_points_label]
+
+
+def center_x(window: GUIScoreBoard, label: QLabel) -> int:
+    return label.mapTo(window, QPoint(label.width() // 2, 0)).x()
+
+
+def test_scores_are_large_and_cannot_be_edited(window: GUIScoreBoard) -> None:
+    for label in score_labels(window):
+        assert isinstance(label, QLabel)
+        assert not label.textInteractionFlags() & Qt.TextInteractionFlag.TextEditable
+        assert label.font().pointSize() >= 3 * window.ui.add_local.font().pointSize()
+
+
+@pytest.mark.parametrize("language", ["es", "en"])
+@pytest.mark.parametrize("style", ["modern", "classic"])
+def test_no_button_cuts_its_text(
+    open_window: Callable[[], GUIScoreBoard], language: str, style: str
+) -> None:
+    Preferences().set("language", language)
+    Preferences().set("style", style)
+    window = open_window()
+    window.show()
+    window.resize(window.minimumSizeHint())
+    QApplication.processEvents()
+
+    for button in window.findChildren(QPushButton):
+        assert button.width() >= button.sizeHint().width(), button.text()
+        assert button.height() >= button.sizeHint().height(), button.text()
+
+
+def test_button_text_adapts_to_the_team_color(restored_window: GUIScoreBoard) -> None:
+    button = restored_window.ui.add_local
+    assert "color: #FFFFFF" in button.styleSheet()
+
+    def pick_and_apply(dialog: ColorPickerDialog) -> int:
+        pick_color(dialog, "#ffff00")
+        dialog.ui.apply_button.click()
+        return dialog.result()
+
+    with patch.object(ColorPickerDialog, "exec", pick_and_apply):
+        restored_window.ui.actionColors.trigger()
+
+    assert "color: #000000" in button.styleSheet()
+
+
+def test_scores_stay_centered_when_the_window_grows(window: GUIScoreBoard) -> None:
+    ui = window.ui
+    titles = [ui.local_label, ui.set_label, ui.visitor_label]
+    window.show()
+
+    for width, height in ((900, 520), (1600, 900)):
+        window.resize(width, height)
+        QApplication.processEvents()
+
+        assert (window.width(), window.height()) == (width, height)
+        for title, score in zip(titles, score_labels(window), strict=True):
+            assert score.alignment() == Qt.AlignmentFlag.AlignCenter
+            assert abs(center_x(window, score) - center_x(window, title)) <= 1
+        # All three are at the same height.
+        assert (
+            len({s.mapTo(window, QPoint(0, 0)).y() for s in score_labels(window)}) == 1
+        )
+
+
+def test_nothing_is_cut_with_larger_system_text(window: GUIScoreBoard) -> None:
+    widgets = [
+        *window.findChildren(QPushButton),
+        window.ui.local_team_name_input,
+        window.ui.visitor_team_name_input,
+    ]
+    for widget in widgets:
+        font = widget.font()
+        font.setPointSizeF(font.pointSizeF() * 1.5)
+        widget.setFont(font)
+    window.show()
+    window.resize(window.minimumSizeHint())
+    QApplication.processEvents()
+
+    for widget in widgets:
+        assert widget.height() >= widget.sizeHint().height()
+        assert widget.width() >= widget.minimumSizeHint().width()
+
+
+def test_typing_does_not_change_a_name_when_the_window_opens(
+    window: GUIScoreBoard,
+) -> None:
+    window.show()
+    window.activateWindow()
+    QApplication.processEvents()
+
+    assert not isinstance(QApplication.focusWidget(), QLineEdit)
+    assert window.ui.local_team_name_input.placeholderText() != ""
+
+
+@pytest.mark.parametrize("style", ["modern", "classic"])
+def test_keyboard_focus_is_visible_on_buttons(
+    open_window: Callable[[], GUIScoreBoard], style: str
+) -> None:
+    Preferences().set("style", style)
+    window = open_window()
+    window.show()
+    window.activateWindow()
+    QApplication.processEvents()
+    button = window.ui.reset
+    button.clearFocus()
+    without_focus = button.grab().toImage()
+
+    button.setFocus(Qt.FocusReason.TabFocusReason)
+    QApplication.processEvents()
+
+    assert button.hasFocus()
+    assert button.grab().toImage() != without_focus
+
+
+def test_clicking_a_button_does_not_leave_it_selected(
+    window: GUIScoreBoard, qtbot: QtBot
+) -> None:
+    """The space bar must not repeat the last button that was clicked."""
+    window.show()
+    window.activateWindow()
+    QApplication.processEvents()
+    qtbot.mouseClick(window.ui.add_local, Qt.MouseButton.LeftButton)
+
+    assert not window.ui.add_local.hasFocus()

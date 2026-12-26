@@ -1,5 +1,5 @@
 class LightColors:
-    BACKGROUND = "#F5F5F5"
+    BACKGROUND = "#E4E7EB"
     SURFACE = "#FFFFFF"
 
     TEXT_PRIMARY = "#111111"
@@ -8,4 +8,4 @@ class LightColors:
 
     PRIMARY = "#3F51B5"
     PRIMARY_HOVER = "#5C6BC0"
-    BORDER = "#DDDDDD"
+    BORDER = "#BFC5CD"
