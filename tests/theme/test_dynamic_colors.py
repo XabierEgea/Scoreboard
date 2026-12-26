@@ -1,5 +1,7 @@
 """Tests for the colors that depend on the teams."""
 
+import itertools
+
 import pytest
 from PySide6.QtGui import QColor
 
@@ -51,3 +53,17 @@ def test_text_stays_readable_under_the_mouse(background: str) -> None:
 def test_uses_white_on_dark_and_black_on_light() -> None:
     assert readable_text_color("#101010") == "#FFFFFF"
     assert readable_text_color("#F0F0F0") == "#000000"
+
+
+@pytest.mark.parametrize(
+    "background", ["#000000", "#FFFFFF", "#101010", "#F5F7E6", "#1E88E5", "#FFFF00"]
+)
+def test_every_button_state_looks_different(background: str) -> None:
+    colors = button_colors(background)
+    states = [QColor(c) for c in (background, colors.hover, colors.pressed)]
+
+    for first, second in itertools.combinations(states, 2):
+        channels = zip(first.getRgb(), second.getRgb(), strict=True)
+        assert max(abs(a - b) for a, b in channels) >= 10
+    assert contrast(colors.text, colors.hover) >= MINIMUM_CONTRAST
+    assert contrast(colors.text, colors.pressed) >= MINIMUM_CONTRAST

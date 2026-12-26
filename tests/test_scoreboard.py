@@ -601,3 +601,23 @@ def test_clicking_a_button_does_not_leave_it_selected(
     qtbot.mouseClick(window.ui.add_local, Qt.MouseButton.LeftButton)
 
     assert not window.ui.add_local.hasFocus()
+
+
+@pytest.mark.parametrize("style", ["modern", "classic"])
+def test_keyboard_focus_is_visible_in_the_color_picker(
+    open_window: Callable[[], GUIScoreBoard], qtbot: QtBot, style: str
+) -> None:
+    Preferences().set("style", style)
+    dialog = ColorPickerDialog(open_window())
+    qtbot.addWidget(dialog)
+    dialog.show()
+    dialog.activateWindow()
+    dialog.ui.cancel_button.setFocus()
+    QApplication.processEvents()
+    button = dialog.ui.local_color_button
+    without_focus = button.grab().toImage()
+
+    button.setFocus(Qt.FocusReason.TabFocusReason)
+    QApplication.processEvents()
+
+    assert button.grab().toImage() != without_focus

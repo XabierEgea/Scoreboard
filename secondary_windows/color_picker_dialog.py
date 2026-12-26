@@ -42,7 +42,7 @@ class ColorPickerDialog(QDialog):
             button: QPushButton to update
             color_hex: Hex color code
         """
-        button.setStyleSheet(f"background-color: {color_hex}; border: 1px solid #333;")
+        button.setStyleSheet(f"QPushButton {{ background-color: {color_hex}; }}")
 
     def _pick_local_color(self) -> None:
         """Open color picker dialog to select local team color."""

@@ -59,9 +59,25 @@ def button_colors(background: str) -> ButtonColors:
     """
     text = readable_text_color(background)
     # Move away from the text color, so the contrast never drops.
-    color = QColor(background)
-    change = color.darker if text == "#FFFFFF" else color.lighter
-    return ButtonColors(text, change(115).name(), change(135).name())
+    toward = "#000000" if text == "#FFFFFF" else "#FFFFFF"
+    if _difference(background, _mix(background, toward, 0.15)) < 10:
+        # Almost black or white: no room left there, but plenty of contrast.
+        toward = text
+    return ButtonColors(
+        text, _mix(background, toward, 0.15), _mix(background, toward, 0.35)
+    )
+
+
+def _mix(color: str, other: str, amount: float) -> str:
+    """Return a color with an amount, from 0 to 1, of another one."""
+    channels = zip(QColor(color).getRgb()[:3], QColor(other).getRgb()[:3], strict=True)
+    return QColor(*(round(a + (b - a) * amount) for a, b in channels)).name()
+
+
+def _difference(color: str, other: str) -> int:
+    """Return the largest difference between the channels of two colors."""
+    channels = zip(QColor(color).getRgb(), QColor(other).getRgb(), strict=True)
+    return max(abs(a - b) for a, b in channels)
 
 
 def readable_text_color(background: str) -> str:

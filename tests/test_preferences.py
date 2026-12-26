@@ -48,3 +48,19 @@ def test_does_not_log_a_successful_save(caplog: pytest.LogCaptureFixture) -> Non
         Preferences().set("mode", "light")
 
     assert caplog.text == ""
+
+
+def test_a_past_failure_is_not_logged_again(
+    isolated_preferences: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    preferences = Preferences()
+    obstacle = isolated_preferences / "Scoreboard"
+    obstacle.write_text("")
+    preferences.set("mode", "light")
+    obstacle.unlink()
+    caplog.clear()
+
+    preferences.set("mode", "light")
+
+    assert caplog.text == ""
+    assert Preferences().get("mode") == "light"
