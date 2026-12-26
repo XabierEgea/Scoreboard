@@ -1,9 +1,13 @@
 """User preferences, kept between sessions outside the project folder."""
 
+import logging
+
 from PySide6.QtCore import QSettings
 
 from theme.language_manager import language_manager
 from theme.theme import MODES, STYLES
+
+logger = logging.getLogger(__name__)
 
 DEFAULTS = {"mode": "dark", "style": "modern", "language": "es"}
 
@@ -42,3 +46,12 @@ class Preferences:
             value: One of the options of that preference.
         """
         self._settings.setValue(name, value)
+        # setValue() never fails: errors are only known after writing.
+        self._settings.sync()
+        if self._settings.status() != QSettings.Status.NoError:
+            logger.warning(
+                "Could not save the preference %s in %s: %s",
+                name,
+                self._settings.fileName(),
+                self._settings.status().name,
+            )
