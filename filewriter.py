@@ -14,6 +14,7 @@ DEFAULT_STATE: dict[str, Any] = {
     "local": {"name": "LOCAL", "color": "#E53935", "sets": [0, 0, 0]},
     "visitor": {"name": "VISITOR", "color": "#1E88E5", "sets": [0, 0, 0]},
     "style": "modern",
+    "current_set": 1,
 }
 
 _HEX_COLOR = re.compile(r"#[0-9a-fA-F]{6}")
@@ -54,13 +55,22 @@ def _valid_team(value: object, default: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _valid_current_set(value: object, set_count: int) -> int:
+    """Return the value if it is one of the sets, or the first set."""
+    if type(value) is int and 1 <= value <= set_count:
+        return value
+    return 1
+
+
 def _valid_state(value: object) -> dict[str, Any]:
     """Return a complete state, using the default for each invalid field."""
     state = value if isinstance(value, dict) else {}
+    set_count = len(DEFAULT_STATE["local"]["sets"])
     return {
         "local": _valid_team(state.get("local"), DEFAULT_STATE["local"]),
         "visitor": _valid_team(state.get("visitor"), DEFAULT_STATE["visitor"]),
         "style": _valid_text(state.get("style"), DEFAULT_STATE["style"]),
+        "current_set": _valid_current_set(state.get("current_set"), set_count),
     }
 
 
@@ -85,6 +95,8 @@ class FileWriter:
         self._rootpath = Path(info_path)
         self._state_file = self._rootpath / "scoreboard_state.json"
         self._on_save = on_save
+        self.load_failed = False
+        self.backup_file: Path | None = None
         self._state = self._load_state()
     
     def _load_state(self) -> dict[str, Any]:
@@ -97,12 +109,26 @@ class FileWriter:
         try:
             # utf-8-sig also accepts the BOM that some Windows editors add.
             data = json.loads(self._state_file.read_text(encoding="utf-8-sig"))
+            if not isinstance(data, dict):
+                raise ValueError("The state is not a JSON object")
         except FileNotFoundError:
             logger.info("No saved state in %s, using defaults", self._state_file)
         except (OSError, ValueError):
             # ValueError covers both invalid JSON and invalid UTF-8.
             logger.exception("Could not load state from %s", self._state_file)
+            self.load_failed = True
+            self._back_up_state_file()
         return _valid_state(data)
+    
+    def _back_up_state_file(self) -> None:
+        """Set an unreadable file aside, so the next save does not destroy it."""
+        backup = self._state_file.with_suffix(".json.bak")
+        try:
+            os.replace(self._state_file, backup)
+        except OSError:
+            logger.exception("Could not back up %s", self._state_file)
+        else:
+            self.backup_file = backup
     
     def _save_state(self) -> None:
         """Save current state to JSON file and report the result."""
@@ -143,15 +169,19 @@ class FileWriter:
                     raise
                 time.sleep(_REPLACE_RETRY_SECONDS)
     
-    def set_scores(self, local: list[int], visitor: list[int]) -> None:
-        """Update the points of every set for both teams, in a single save.
+    def set_scores(
+        self, local: list[int], visitor: list[int], current_set: int
+    ) -> None:
+        """Update the points of every set and the current one, in a single save.
         
         Args:
             local: Local team points, one value per set
             visitor: Visitor team points, one value per set
+            current_set: Number of the set being played, starting at 1
         """
         self._state["local"]["sets"] = list(local)
         self._state["visitor"]["sets"] = list(visitor)
+        self._state["current_set"] = current_set
         self._save_state()
     
     def set_local_color(self, color: str) -> None:
@@ -218,4 +248,5 @@ class FileWriter:
                 self._state[team] = copy.deepcopy(DEFAULT_STATE[team])
             else:
                 self._state[team]["sets"] = [0, 0, 0]
+        self._state["current_set"] = 1
         self._save_state()

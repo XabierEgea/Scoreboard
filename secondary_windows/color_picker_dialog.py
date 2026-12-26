@@ -19,12 +19,16 @@ class ColorPickerDialog(QDialog):
         self.ui = Ui_ColorSelectorWrapper()
         self.ui.setupUi(self)
                 
+        # Picked colors stay here until the caller applies them
+        self._local_color = ThemeState.local_color
+        self._visitor_color = ThemeState.visitor_color
+
         # Local color button - connect to color picker
-        self._update_button_color(self.ui.local_color_button, ThemeState.local_color)
+        self._update_button_color(self.ui.local_color_button, self._local_color)
         self.ui.local_color_button.clicked.connect(self._pick_local_color)
         
         # Visitor color button - connect to color picker
-        self._update_button_color(self.ui.visitor_color_button, ThemeState.visitor_color)
+        self._update_button_color(self.ui.visitor_color_button, self._visitor_color)
         self.ui.visitor_color_button.clicked.connect(self._pick_visitor_color)
 
         # Connect Apply and Cancel buttons to dialog (not to UI)
@@ -43,18 +47,18 @@ class ColorPickerDialog(QDialog):
     def _pick_local_color(self):
         """Open color picker dialog to select local team color."""
         dialog_title = language_manager.get("color_picker.select_local", "Select Local Color")
-        color = QColorDialog.getColor(QColor(ThemeState.local_color), self, dialog_title)
+        color = QColorDialog.getColor(QColor(self._local_color), self, dialog_title)
         if color.isValid():
-            ThemeState.local_color = color.name()
-            self._update_button_color(self.ui.local_color_button, ThemeState.local_color)
+            self._local_color = color.name()
+            self._update_button_color(self.ui.local_color_button, self._local_color)
     
     def _pick_visitor_color(self):
         """Open color picker dialog to select visitor team color."""
         dialog_title = language_manager.get("color_picker.select_visitor", "Select Visitor Color")
-        color = QColorDialog.getColor(QColor(ThemeState.visitor_color), self, dialog_title)
+        color = QColorDialog.getColor(QColor(self._visitor_color), self, dialog_title)
         if color.isValid():
-            ThemeState.visitor_color = color.name()
-            self._update_button_color(self.ui.visitor_color_button, ThemeState.visitor_color)
+            self._visitor_color = color.name()
+            self._update_button_color(self.ui.visitor_color_button, self._visitor_color)
     
     def get_colors(self):
         """Return the selected colors.
@@ -63,6 +67,6 @@ class ColorPickerDialog(QDialog):
             dict: Dictionary with 'local' and 'visitor' color codes
         """
         return {
-            "local": ThemeState.local_color,
-            "visitor": ThemeState.visitor_color
+            "local": self._local_color,
+            "visitor": self._visitor_color
         }

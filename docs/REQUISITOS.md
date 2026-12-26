@@ -13,12 +13,12 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [ ] **F1. `setup.py` borra carpetas fuera del repositorio.** [L] `ROOT_DIR` es la carpeta *padre* del proyecto, así que el script elimina `../build` y `../dist` enteras, sean de quien sean. No ejecutarlo hasta corregirlo.
 - [x] **F2. La app depende de `pyparsing` por error.** [L] `scoreboard.py` hace `from pyparsing import Path` en vez de `from pathlib import Path`. `pyparsing` no está en `requirements.txt`: en una instalación limpia, la app no arranca.
 - [x] **F3. Se puede pasar del set 3.** [C] "Siguiente set" no tiene límite: llega al set 5, 6... y los puntos sumados ahí se ven en la app, pero no se guardan ni llegan al overlay.
-- [ ] **F4. Al abrir la app se pierde el partido.** [C] El arranque borra nombres, colores y puntos. Si la app se cierra en directo, no se puede recuperar el marcador.
+- [x] **F4. Al abrir la app se pierde el partido.** [C] El arranque borra nombres, colores y puntos. Si la app se cierra en directo, no se puede recuperar el marcador.
 - [ ] **F5. El ejecutable no puede funcionar tal como está.** [L] `setup.py` busca `Scoreboard.py` (el archivo es `scoreboard.py`, falla en Linux), no incluye en el paquete los datos (traducciones, estilos, overlay) y exige que la carpeta se llame `Scoreboard`. También copia `overlay/scoreboard_state.json`, que ya no está en git (R3) y no existe en un clon limpio hasta abrir la app.
 
 ### Medios
 
-- [ ] **F6. Cancelar el selector de colores no cancela.** [C] El color elegido se queda en `ThemeState` aunque se pulse Cancelar.
+- [x] **F6. Cancelar el selector de colores no cancela.** [C] El color elegido se queda en `ThemeState` aunque se pulse Cancelar.
 - [ ] **F7. El tema "modern" no se aplica.** [C] `modern.qss` contiene marcadores como `{surface}` que nadie sustituye, y Qt rechaza el archivo entero.
 - [ ] **F8. El tema inicial se ignora.** [C] Se pide "classic" al arrancar, pero acaba cargándose "modern".
 - [x] **F9. Un JSON incompleto impide arrancar.** [C] Con `{}` en el archivo de estado, la app termina con `KeyError`.
@@ -29,14 +29,14 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 - [x] **F12.** `get_state()` devuelve una copia superficial: quien la modifica cambia el estado interno. [C]
 - [ ] **F13.** Los mensajes de error de `apply_theme` muestran `{MODE}` literal (falta la `f`). [C]
-- [ ] **F14.** El botón "Set anterior" no recibe el color dinámico de "Siguiente set". [L]
+- [x] **F14.** El botón "Set anterior" no recibe el color dinámico de "Siguiente set". [L]
 
 ## 2. Malas prácticas
 
 - [x] **P1. Lógica mezclada con la interfaz.** Las reglas del partido viven en la ventana, y puntos y set están duplicados entre ventana y `FileWriter`. Sacarlas a una clase sin Qt; es lo que permite probarlas bien.
 - [ ] **P2. Código repetido** para local y visitante en casi todos los métodos.
 - [ ] **P3. Reglas fijas en el código.** Los 3 sets se repiten en Python, JS y HTML; los puntos de cada set, en `match.py`.
-- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/desing/inputs.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar.
+- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/desing/inputs.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests.
 - [ ] **P5. Erratas en nombres:** `desing`, `subtrac_visitor`, `proyect_folder`.
 - [ ] **P6. Faltan type hints** en gran parte del código; hay `print` en lugar de `logging` y se usa `exec_()`, ya obsoleto.
 - [ ] **P7. `setup.py` no es un `setup.py`.** El nombre está reservado por convención para instalar paquetes; renombrar a algo como `build.py`.
@@ -51,6 +51,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [ ] **R6. README con capturas o GIF** de la app y del overlay en OBS, y versión en inglés si se busca más público.
 - [ ] **R7. Integración continua** en GitHub Actions: ruff y pytest en cada push.
 - [ ] **R8. Selector de idioma en el menú.** Las traducciones existen, pero la interfaz no permite cambiar de idioma.
+- [ ] **R11. Mejorar el aspecto de la ventana.** Puntos y número de set grandes y centrados, texto legible sobre cualquier color de botón y botones centrados bajo su título.
 - [ ] **R9. `docs/ARCHITECTURE.md`** con el mapa del proyecto.
 - [ ] **R10. Aclarar el deporte.** El README dice pelota vasca y `CLAUDE.md` dice voleibol.
 
@@ -60,7 +61,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **T2. Reglas del partido:** límites de 0 y máximo, cambio de set en ambos extremos, conservación de puntos al volver a un set, reinicio.
 - [ ] **T3. Traducciones:** `es.json` y `en.json` tienen las mismas claves; clave inexistente devuelve el valor por defecto.
 - [ ] **T4. Tema:** modos y estilos válidos e inválidos; ningún `.qss` llega a Qt con marcadores sin sustituir.
-- [ ] **T5. Interfaz:** los botones actualizan pantalla y archivo; Cancelar no cambia colores.
+- [x] **T5. Interfaz:** los botones actualizan pantalla y archivo; Cancelar no cambia colores.
 - [ ] **T6. Regresión:** un test por cada fallo F2–F14 que se corrija, escrito antes del arreglo.
 
 ## 5. Overlay más visual y con versiones
@@ -73,7 +74,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
   - **Televisión:** franja inferior ancha, con nombres grandes y animación al puntuar.
   - **Frontón:** estética propia de la pelota vasca.
 - [ ] **O4. Elegir el diseño desde la app** y verlo cambiar en OBS sin recargar.
-- [ ] **O5. Resaltar el set en juego.** Requiere guardar el set actual en el JSON, que hoy no está.
+- [ ] **O5. Resaltar el set en juego.** El set actual ya está en el JSON (`current_set`).
 - [ ] **O6. Texto legible con cualquier color.** Ahora es siempre negro, incluso sobre colores oscuros.
 - [ ] **O7. Nombres largos** sin romper el diseño.
 - [ ] **O8. Fuente incluida en el proyecto.** Se pide "Inter", pero no se distribuye: cada equipo mostrará una distinta.
@@ -94,7 +95,6 @@ Fuera del alcance actual. Se apunta para que las decisiones de ahora no lo impid
 Se toman al llegar a la etapa en que hacen falta:
 
 - Licencia (R1).
-- Qué hacer al arrancar con un partido guardado: recuperarlo siempre o preguntar (F4).
 - Diseños definitivos del overlay (O3).
 
 ## Orden de trabajo
@@ -103,7 +103,7 @@ Se toman al llegar a la etapa en que hacen falta:
 2. **Tests y arreglos del estado:** T1, F9, F10, F11, F12.
 3. **Reglas del partido fuera de la ventana:** T2, P1, P2, F3.
 4. **Recuperar el partido y colores:** F4, F6, F14, T5.
-5. **Temas e idioma:** T3, T4, F7, F8, F13, R8.
+5. **Temas, idioma y aspecto de la ventana:** T3, T4, F7, F8, F13, R8, R11.
 6. **Limpieza:** P3, P4, P5, P6.
 7. **Overlay, base común:** O1, O2, O5.
 8. **Overlay, diseños:** O3, O4, O6, O7, O8, O9.

@@ -1,6 +1,7 @@
 {
   "menu": {
     "options": "Options",
+    "new_match": "New match",
     "mode": "Mode",
     "style": "Style",
     "dark": "Dark",
@@ -18,7 +19,15 @@
     "next_set": "NEXT SET",
     "previous_set": "PREVIOUS SET",
     "reset": "RESET",
-    "save_error": "Could not save: the overlay is not up to date"
+    "save_error": "Could not save: the overlay is not up to date",
+    "load_error": "Could not read the saved match.",
+    "backup": "Backup:"
+  },
+  "new_match": {
+    "title": "New match",
+    "message": "The points, names and colors of the current match will be deleted.",
+    "accept": "Start new match",
+    "cancel": "Cancel"
   },
   "color_picker": {
     "title": "Configure Colors",

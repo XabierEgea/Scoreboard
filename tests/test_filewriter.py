@@ -14,11 +14,13 @@ DEFAULT_STATE: dict[str, Any] = {
     "local": {"name": "LOCAL", "color": "#E53935", "sets": [0, 0, 0]},
     "visitor": {"name": "VISITOR", "color": "#1E88E5", "sets": [0, 0, 0]},
     "style": "modern",
+    "current_set": 1,
 }
 SAVED_STATE: dict[str, Any] = {
     "local": {"name": "Team 1", "color": "#FF0000", "sets": [15, 9, 0]},
     "visitor": {"name": "Aurrera", "color": "#00FF00", "sets": [12, 15, 3]},
     "style": "classic",
+    "current_set": 3,
 }
 
 
@@ -115,12 +117,31 @@ def test_replaces_only_the_invalid_value(
     assert state == {**SAVED_STATE, "local": {**SAVED_STATE["local"], field: expected}}
 
 
+@pytest.mark.parametrize("value", [0, 4, -1, "2", 1.0, True, None])
+def test_invalid_current_set_becomes_the_first(
+    tmp_path: Path, state_file: Path, value: object
+) -> None:
+    write_json(state_file, {**SAVED_STATE, "current_set": value})
+
+    assert FileWriter(tmp_path).get_state() == {**SAVED_STATE, "current_set": 1}
+
+
+def test_file_without_current_set_keeps_the_points(
+    tmp_path: Path, state_file: Path
+) -> None:
+    """Files saved by older versions do not have the field."""
+    old_state = {k: v for k, v in SAVED_STATE.items() if k != "current_set"}
+    write_json(state_file, old_state)
+
+    assert FileWriter(tmp_path).get_state() == {**SAVED_STATE, "current_set": 1}
+
+
 # Saving
 
 
 def test_changes_survive_a_reload(tmp_path: Path) -> None:
     writer = FileWriter(tmp_path)
-    writer.set_scores(local=[15, 0, 0], visitor=[0, 0, 7])
+    writer.set_scores(local=[15, 0, 0], visitor=[0, 0, 7], current_set=3)
     writer.set_local_name("Team 1")
     writer.set_visitor_name("Aurrera")
     writer.set_local_color("#FF0000")
@@ -131,6 +152,7 @@ def test_changes_survive_a_reload(tmp_path: Path) -> None:
         "local": {"name": "Team 1", "color": "#FF0000", "sets": [15, 0, 0]},
         "visitor": {"name": "Aurrera", "color": "#00FF00", "sets": [0, 0, 7]},
         "style": "classic",
+        "current_set": 3,
     }
 
 
@@ -166,6 +188,7 @@ def test_score_reset_keeps_names_and_colors(tmp_path: Path, state_file: Path) ->
         "local": {**SAVED_STATE["local"], "sets": [0, 0, 0]},
         "visitor": {**SAVED_STATE["visitor"], "sets": [0, 0, 0]},
         "style": "classic",
+        "current_set": 1,
     }
 
 
@@ -196,7 +219,7 @@ def test_failed_write_keeps_the_previous_file(tmp_path: Path, state_file: Path) 
     writer = FileWriter(tmp_path)
 
     with patch("filewriter.json.dump", side_effect=fail_halfway):
-        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0])
+        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0], current_set=1)
 
     assert read_json(state_file) == SAVED_STATE
     assert list(tmp_path.iterdir()) == [state_file]
@@ -217,7 +240,7 @@ def test_retries_when_the_file_is_briefly_locked(
         real_replace(source, target)
 
     with patch("os.replace", side_effect=locked_once):
-        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0])
+        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0], current_set=1)
 
     assert len(attempts) == 2
     assert read_json(state_file)["local"]["sets"] == [3, 0, 0]
@@ -234,7 +257,7 @@ def test_reports_failure_when_the_file_stays_locked(
         patch("os.replace", side_effect=PermissionError(13, "File in use")),
         patch("time.sleep"),
     ):
-        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0])
+        writer.set_scores(local=[3, 0, 0], visitor=[0, 0, 0], current_set=1)
 
     assert results == [False]
     assert read_json(state_file) == SAVED_STATE

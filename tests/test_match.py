@@ -131,3 +131,28 @@ def test_reset_always_notifies(match: Match) -> None:
     match.reset()
 
     assert listener.call_count == 2
+
+
+def test_restores_a_saved_match(match: Match) -> None:
+    match.restore(current_set=2, local=[15, 4, 0], visitor=[9, 7, 0])
+    match.add_point(Team.LOCAL)
+
+    assert match.current_set == 2
+    assert match.sets(Team.LOCAL) == [15, 5, 0]
+    assert match.sets(Team.VISITOR) == [9, 7, 0]
+
+
+def test_restore_limits_points_to_the_maximum_of_each_set(match: Match) -> None:
+    match.restore(current_set=3, local=[99, 15, 12], visitor=[0, 16, 10])
+
+    assert match.sets(Team.LOCAL) == [15, 15, 10]
+    assert match.sets(Team.VISITOR) == [0, 15, 10]
+
+
+def test_restore_notifies_once(match: Match) -> None:
+    listener = Mock()
+    match.subscribe(listener)
+
+    match.restore(current_set=2, local=[15, 4, 0], visitor=[9, 7, 0])
+
+    listener.assert_called_once_with()

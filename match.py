@@ -73,6 +73,24 @@ class Match:
             self._set_index -= 1
             self._notify()
 
+    def restore(
+        self, current_set: int, local: Sequence[int], visitor: Sequence[int]
+    ) -> None:
+        """Continue a saved match, limiting the points to each set's maximum.
+
+        Args:
+            current_set: Number of the set being played, starting at 1.
+            local: Local team points, one value per set.
+            visitor: Visitor team points, one value per set.
+        """
+        self._set_index = current_set - 1
+        for team, points in ((Team.LOCAL, local), (Team.VISITOR, visitor)):
+            self._scores[team] = [
+                min(saved, maximum)
+                for saved, maximum in zip(points, self._points_per_set, strict=True)
+            ]
+        self._notify()
+
     def reset(self) -> None:
         """Clear every set and go back to the first one.
 

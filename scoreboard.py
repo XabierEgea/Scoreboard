@@ -1,7 +1,15 @@
 from pathlib import Path
 
 from PySide6 import QtWidgets, QtGui, QtCore
-from PySide6.QtWidgets import QMainWindow, QApplication, QDialog, QLabel
+from PySide6.QtCore import QSignalBlocker
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+)
 from PySide6 import QtUiTools
 from PySide6.QtGui import QFont
 
@@ -10,7 +18,7 @@ from theme.state import ThemeState
 from theme.theme import apply_theme, setup_theme
 from theme.dynamic_colors import apply_dynamic_colors, update_colors_from_dialog
 from theme.language_manager import language_manager
-from filewriter import FileWriter
+from filewriter import DEFAULT_STATE, FileWriter
 from match import Match, Team
 from gui_files.scoreboard_wrapper import Ui_ScoreboardWrapper
 from secondary_windows.color_picker_dialog import ColorPickerDialog
@@ -34,7 +42,10 @@ class GUIScoreBoard(QMainWindow):
         # A permanent widget: menu hints would erase a showMessage() text.
         self.save_warning = QLabel()
         self.ui.statusbar.addPermanentWidget(self.save_warning)
+        self.load_warning = QLabel()
+        self.ui.statusbar.addPermanentWidget(self.load_warning)
         self.scoreboard = FileWriter(root_path, on_save=self._show_save_result)
+        self._show_load_result()
         self._theme_state = ThemeState()
 
         self.ui.add_local.clicked.connect(lambda: self.match.add_point(Team.LOCAL))
@@ -48,6 +59,7 @@ class GUIScoreBoard(QMainWindow):
         self.ui.next_set.clicked.connect(lambda: self.match.next_set())
         self.ui.previous_set.clicked.connect(lambda: self.match.previous_set())
         self.ui.reset.clicked.connect(lambda: self.match.reset())
+        self.ui.actionNewMatch.triggered.connect(self.start_new_match)
         self.ui.actionColors.triggered.connect(self.open_color_picker)
         self.ui.local_team_name_input.textChanged.connect(
             lambda text: self.scoreboard.set_local_name(text)
@@ -56,17 +68,82 @@ class GUIScoreBoard(QMainWindow):
             lambda text: self.scoreboard.set_visitor_name(text)
         )
 
-        self.match.subscribe(self._show_match)
-        self.match.subscribe(self._save_match)
-        self._show_match()
-
         # Setup theme
         setup_theme(self.ui)
-        # Apply dynamic colors
+
+        self.match.subscribe(self._show_match)
+        self.match.subscribe(self._save_match)
+        self._restore_match()
+
+    def _show_load_result(self) -> None:
+        """Warn in the status bar if the saved match could not be read."""
+        if not self.scoreboard.load_failed:
+            return
+        text = language_manager.get(
+            "scoreboard.load_error", "Could not read the saved match."
+        )
+        if self.scoreboard.backup_file:
+            backup = language_manager.get("scoreboard.backup", "Backup:")
+            text = f"{text} {backup} {self.scoreboard.backup_file.name}"
+        self.load_warning.setText(text)
+
+    def _restore_match(self) -> None:
+        """Continue the match in the state file."""
+        state = self.scoreboard.get_state()
+        self._show_teams()
+        self.match.restore(
+            current_set=state["current_set"],
+            local=state["local"]["sets"],
+            visitor=state["visitor"]["sets"],
+        )
+
+    def _show_teams(self) -> None:
+        """Show the names and colors in the state file."""
+        state = self.scoreboard.get_state()
+        self._show_name(self.ui.local_team_name_input, "local", state)
+        self._show_name(self.ui.visitor_team_name_input, "visitor", state)
+        ThemeState.local_color = state["local"]["color"]
+        ThemeState.visitor_color = state["visitor"]["color"]
         apply_dynamic_colors(self.ui)
 
-        self.scoreboard.reset_scores(values="all")
-       
+    def _show_name(self, name_input: QLineEdit, team: str, state: dict) -> None:
+        """Show a team name, leaving the input empty for the default one."""
+        name = state[team]["name"]
+        # The name comes from the file: do not save it again.
+        with QSignalBlocker(name_input):
+            name_input.setText("" if name == DEFAULT_STATE[team]["name"] else name)
+
+    def start_new_match(self) -> None:
+        """Clear points, names and colors, if the user confirms it."""
+        if self._confirm_new_match():
+            self.scoreboard.reset_scores(values="all")
+            self._show_teams()
+            self.match.reset()
+            self.load_warning.clear()
+
+    def _confirm_new_match(self) -> bool:
+        """Ask before deleting the current match."""
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Warning)
+        box.setWindowTitle(language_manager.get("new_match.title", "New match"))
+        box.setText(
+            language_manager.get(
+                "new_match.message",
+                "The points, names and colors of the current match will be deleted.",
+            )
+        )
+        accept = box.addButton(
+            language_manager.get("new_match.accept", "Start new match"),
+            QMessageBox.ButtonRole.AcceptRole,
+        )
+        cancel = box.addButton(
+            language_manager.get("new_match.cancel", "Cancel"),
+            QMessageBox.ButtonRole.RejectRole,
+        )
+        box.setDefaultButton(cancel)
+        box.exec()
+        return box.clickedButton() == accept
+
     def _show_save_result(self, saved: bool) -> None:
         """Warn in the status bar while the state cannot be saved.
         
@@ -87,7 +164,9 @@ class GUIScoreBoard(QMainWindow):
     def _save_match(self) -> None:
         """Write the points of every set to the state file."""
         self.scoreboard.set_scores(
-            local=self.match.sets(Team.LOCAL), visitor=self.match.sets(Team.VISITOR)
+            local=self.match.sets(Team.LOCAL),
+            visitor=self.match.sets(Team.VISITOR),
+            current_set=self.match.current_set,
         )
 
     # ==============================================================================

@@ -1,6 +1,7 @@
 {
   "menu": {
     "options": "Opciones",
+    "new_match": "Partido nuevo",
     "mode": "Modo",
     "style": "Estilo",
     "dark": "Oscuro",
@@ -18,7 +19,15 @@
     "next_set": "SIGUIENTE SET",
     "previous_set": "SET ANTERIOR",
     "reset": "REINICIAR",
-    "save_error": "No se ha podido guardar: el overlay no está actualizado"
+    "save_error": "No se ha podido guardar: el overlay no está actualizado",
+    "load_error": "No se ha podido leer el partido guardado.",
+    "backup": "Copia:"
+  },
+  "new_match": {
+    "title": "Partido nuevo",
+    "message": "Se borrarán los puntos, los nombres y los colores del partido actual.",
+    "accept": "Empezar partido nuevo",
+    "cancel": "Cancelar"
   },
   "color_picker": {
     "title": "Configurar Colores",

@@ -1,26 +1,98 @@
 """Tests for the main window."""
 
 import json
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import pytest
+from PySide6.QtCore import QTimer
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 from pytestqt.qtbot import QtBot
 
 from match import Team
 from scoreboard import GUIScoreBoard
+from secondary_windows.color_picker_dialog import ColorPickerDialog
 from theme.language_manager import language_manager
+
+SAVED_STATE: dict[str, Any] = {
+    "local": {"name": "Team 1", "color": "#112233", "sets": [15, 4, 0]},
+    "visitor": {"name": "Peña Ágora", "color": "#445566", "sets": [9, 7, 0]},
+    "style": "modern",
+    "current_set": 2,
+}
 
 
 @pytest.fixture
-def window(qtbot: QtBot, tmp_path: Path) -> GUIScoreBoard:
-    window = GUIScoreBoard(tmp_path)
-    qtbot.addWidget(window)
-    return window
+def open_window(qtbot: QtBot, tmp_path: Path) -> Callable[[], GUIScoreBoard]:
+    """Open a window on the same folder, as when the app is started again."""
+
+    def _open() -> GUIScoreBoard:
+        window = GUIScoreBoard(tmp_path)
+        qtbot.addWidget(window)
+        return window
+
+    return _open
+
+
+@pytest.fixture
+def window(open_window: Callable[[], GUIScoreBoard]) -> GUIScoreBoard:
+    return open_window()
+
+
+@pytest.fixture
+def restored_window(
+    open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> GUIScoreBoard:
+    """A window opened with SAVED_STATE already on disk."""
+    write_state(tmp_path, SAVED_STATE)
+    return open_window()
+
+
+def write_state(folder: Path, state: dict[str, Any]) -> None:
+    (folder / "scoreboard_state.json").write_text(json.dumps(state), encoding="utf-8")
+
+
+def read_state(folder: Path) -> dict[str, Any]:
+    return json.loads((folder / "scoreboard_state.json").read_text(encoding="utf-8"))
+
+
+def shown_names(window: GUIScoreBoard) -> tuple[str, str]:
+    return (
+        window.ui.local_team_name_input.text(),
+        window.ui.visitor_team_name_input.text(),
+    )
+
+
+def background(button: QPushButton) -> str:
+    """Return the normal background color set in a button's stylesheet."""
+    return button.styleSheet().split("background-color:")[1].split(";")[0].strip()
+
+
+def answer_dialog(role: QMessageBox.ButtonRole) -> None:
+    """Press the button with that role in the next message box."""
+
+    def press() -> None:
+        box = QApplication.activeModalWidget()
+        assert isinstance(box, QMessageBox)
+        next(b for b in box.buttons() if box.buttonRole(b) == role).click()
+
+    QTimer.singleShot(0, press)
+
+
+def pick_color(dialog: ColorPickerDialog, color: str) -> None:
+    """Choose a color for the local team without opening the system dialog."""
+    with patch(
+        "secondary_windows.color_picker_dialog.QColorDialog.getColor",
+        return_value=QColor(color),
+    ):
+        dialog.ui.local_color_button.click()
 
 
 def saved_sets(folder: Path) -> tuple[list[int], list[int]]:
-    state = json.loads((folder / "scoreboard_state.json").read_text(encoding="utf-8"))
+    state = read_state(folder)
     return state["local"]["sets"], state["visitor"]["sets"]
 
 
@@ -109,3 +181,185 @@ def test_warning_disappears_after_a_successful_save(window: GUIScoreBoard) -> No
     window.ui.add_local.click()
 
     assert window.save_warning.text() == ""
+
+
+# Restoring the match
+
+
+def test_reopening_restores_the_match(
+    restored_window: GUIScoreBoard, tmp_path: Path
+) -> None:
+    ui = restored_window.ui
+
+    assert shown_values(restored_window) == ("4", "7", "2")
+    assert shown_names(restored_window) == ("Team 1", "Peña Ágora")
+    assert background(ui.add_local) == "#112233"
+    assert background(ui.add_visitor) == "#445566"
+    assert read_state(tmp_path) == SAVED_STATE
+
+
+def test_match_continues_after_closing_the_app(
+    window: GUIScoreBoard, open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    window.ui.add_local.click()
+    window.ui.next_set.click()
+    window.ui.local_team_name_input.setText("Iruña")
+    window.close()
+
+    reopened = open_window()
+    reopened.ui.add_visitor.click()
+
+    assert shown_values(reopened) == ("0", "1", "2")
+    assert shown_names(reopened) == ("Iruña", "")
+    assert saved_sets(tmp_path) == ([1, 0, 0], [0, 1, 0])
+
+
+def test_starts_from_zero_without_a_file(window: GUIScoreBoard) -> None:
+    assert shown_values(window) == ("0", "0", "1")
+    assert shown_names(window) == ("", "")
+
+
+def test_damaged_file_is_kept_as_a_backup_with_a_warning(
+    open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    damaged = json.dumps(SAVED_STATE) + ","
+    (tmp_path / "scoreboard_state.json").write_text(damaged, encoding="utf-8")
+
+    window = open_window()
+
+    backup = tmp_path / "scoreboard_state.json.bak"
+    assert backup.read_text(encoding="utf-8") == damaged
+    assert backup.name in window.load_warning.text()
+    assert shown_values(window) == ("0", "0", "1")
+
+
+def test_file_that_fails_to_be_read_is_kept_as_a_backup_with_a_warning(
+    open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    write_state(tmp_path, SAVED_STATE)
+
+    real_read_text = Path.read_text
+
+    def fail_for_the_state(path: Path, *args: Any, **kwargs: Any) -> str:
+        if path.name == "scoreboard_state.json":
+            raise PermissionError(13, "In use")
+        return real_read_text(path, *args, **kwargs)
+
+    with patch.object(Path, "read_text", fail_for_the_state):
+        window = open_window()
+
+    backup = tmp_path / "scoreboard_state.json.bak"
+    assert json.loads(backup.read_text(encoding="utf-8")) == SAVED_STATE
+    assert backup.name in window.load_warning.text()
+
+
+def test_does_not_mention_a_backup_that_could_not_be_made(
+    open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    (tmp_path / "scoreboard_state.json").write_text("{", encoding="utf-8")
+
+    with (
+        patch("os.replace", side_effect=PermissionError(13, "In use")),
+        patch("time.sleep"),
+    ):
+        window = open_window()
+
+    assert window.load_warning.text() == language_manager.get("scoreboard.load_error")
+    assert (tmp_path / "scoreboard_state.json").read_text(encoding="utf-8") == "{"
+
+
+@pytest.mark.parametrize("state", [None, SAVED_STATE])
+def test_no_backup_or_warning_when_the_file_is_missing_or_valid(
+    open_window: Callable[[], GUIScoreBoard],
+    tmp_path: Path,
+    state: dict[str, Any] | None,
+) -> None:
+    if state:
+        write_state(tmp_path, state)
+
+    window = open_window()
+
+    assert window.load_warning.text() == ""
+    assert not (tmp_path / "scoreboard_state.json.bak").exists()
+
+
+def test_load_warning_stays_until_a_new_match(
+    open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    (tmp_path / "scoreboard_state.json").write_text("{", encoding="utf-8")
+    window = open_window()
+
+    window.ui.add_local.click()
+    window.ui.next_set.click()
+    assert window.load_warning.text() != ""
+
+    answer_dialog(QMessageBox.ButtonRole.AcceptRole)
+    window.ui.actionNewMatch.trigger()
+    assert window.load_warning.text() == ""
+
+
+def test_new_match_clears_everything_when_confirmed(
+    restored_window: GUIScoreBoard, tmp_path: Path
+) -> None:
+    answer_dialog(QMessageBox.ButtonRole.AcceptRole)
+    restored_window.ui.actionNewMatch.trigger()
+
+    assert shown_values(restored_window) == ("0", "0", "1")
+    assert shown_names(restored_window) == ("", "")
+    assert background(restored_window.ui.add_local) == "#E53935"
+    assert read_state(tmp_path) == {
+        "local": {"name": "LOCAL", "color": "#E53935", "sets": [0, 0, 0]},
+        "visitor": {"name": "VISITOR", "color": "#1E88E5", "sets": [0, 0, 0]},
+        "style": "modern",
+        "current_set": 1,
+    }
+
+
+def test_new_match_changes_nothing_when_cancelled(
+    restored_window: GUIScoreBoard, tmp_path: Path
+) -> None:
+    answer_dialog(QMessageBox.ButtonRole.RejectRole)
+    restored_window.ui.actionNewMatch.trigger()
+
+    assert shown_values(restored_window) == ("4", "7", "2")
+    assert shown_names(restored_window) == ("Team 1", "Peña Ágora")
+    assert read_state(tmp_path) == SAVED_STATE
+
+
+# Colors
+
+
+def test_cancelling_the_color_picker_keeps_the_colors(
+    restored_window: GUIScoreBoard, tmp_path: Path
+) -> None:
+    def pick_and_cancel(dialog: ColorPickerDialog) -> int:
+        pick_color(dialog, "#abcdef")
+        dialog.ui.cancel_button.click()
+        return dialog.result()
+
+    with patch.object(ColorPickerDialog, "exec", pick_and_cancel):
+        restored_window.ui.actionColors.trigger()
+
+    assert background(restored_window.ui.add_local) == "#112233"
+    assert read_state(tmp_path) == SAVED_STATE
+    assert ColorPickerDialog(restored_window).get_colors()["local"] == "#112233"
+
+
+def test_applying_the_color_picker_changes_buttons_and_file(
+    restored_window: GUIScoreBoard, tmp_path: Path
+) -> None:
+    def pick_and_apply(dialog: ColorPickerDialog) -> int:
+        pick_color(dialog, "#abcdef")
+        dialog.ui.apply_button.click()
+        return dialog.result()
+
+    with patch.object(ColorPickerDialog, "exec", pick_and_apply):
+        restored_window.ui.actionColors.trigger()
+
+    assert background(restored_window.ui.add_local) == "#abcdef"
+    assert background(restored_window.ui.add_visitor) == "#445566"
+    assert read_state(tmp_path)["local"]["color"] == "#abcdef"
+
+
+def test_both_set_buttons_have_the_same_color(window: GUIScoreBoard) -> None:
+    assert window.ui.previous_set.styleSheet() == window.ui.next_set.styleSheet()

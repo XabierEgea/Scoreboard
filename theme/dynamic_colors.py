@@ -25,8 +25,9 @@ def _apply_button_colors(ui):
     _set_button_color(ui.add_visitor, ThemeState.visitor_color)
     _set_button_color(ui.subtrac_visitor, ThemeState.visitor_color)
     
-    # Set button
+    # Set buttons
     _set_button_color(ui.next_set, ThemeState.set_color)
+    _set_button_color(ui.previous_set, ThemeState.set_color)
     
     # Reset button
     _set_button_color(ui.reset, ThemeState.reset_color)

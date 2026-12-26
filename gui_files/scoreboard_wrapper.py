@@ -3,6 +3,8 @@ Wrapper for Ui_MainWindow that applies translations and custom logic.
 This file is NOT overwritten by Qt Designer.
 """
 
+from PySide6.QtGui import QAction
+
 from gui_files.ui_scoreboard import Ui_MainWindow
 from theme.language_manager import language_manager
 
@@ -16,7 +18,12 @@ class Ui_ScoreboardWrapper(Ui_MainWindow):
         Args:
             MainWindow: The main window widget
         """
+        # Before super(), because it already asks for the translated texts.
+        self.actionNewMatch = QAction(MainWindow)
         super().setupUi(MainWindow)
+        first_entry = self.menuMode.menuAction()
+        self.menuOptions.insertAction(first_entry, self.actionNewMatch)
+        self.menuOptions.insertSeparator(first_entry)
         self._apply_translations(MainWindow)
     
     def retranslateUi(self, MainWindow):
@@ -34,6 +41,7 @@ class Ui_ScoreboardWrapper(Ui_MainWindow):
             MainWindow: The main window widget
         """
         MainWindow.setWindowTitle("Scoreboard")
+        self.actionNewMatch.setText(language_manager.get("menu.new_match", "New match"))
         self.actionDark.setText(language_manager.get("menu.dark", "Dark"))
         self.actionLight.setText(language_manager.get("menu.light", "Light"))
         self.actionModern.setText(language_manager.get("menu.modern", "Modern"))

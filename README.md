@@ -51,7 +51,10 @@ Desde el panel puedes:
 - Sumar o restar puntos con los botones `+` / `-`
 - Avanzar o retroceder entre los 3 sets con **Siguiente set** / **Set anterior**
 - Cambiar los colores de cada equipo desde el menú **Colors**
-- Resetear todos los marcadores con el botón **Reset**
+- Poner los puntos a cero con el botón **Reiniciar**, conservando nombres y colores
+- Empezar de cero desde **Opciones > Partido nuevo**
+
+Al abrir la aplicación se recupera el último partido, con sus nombres, colores, puntos y set.
 
 ### 2. Añadir el overlay en OBS Studio
 
