@@ -1,7 +1,10 @@
+"""Desktop application that controls the scoreboard shown in OBS."""
+
+import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
-from PySide6 import QtWidgets, QtGui, QtCore
 from PySide6.QtCore import QSignalBlocker
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import (
@@ -12,31 +15,28 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
 )
-from PySide6 import QtUiTools
-from PySide6.QtGui import QFont
 
-from theme.theme import apply_theme
-from theme.state import ThemeState
-from theme.dynamic_colors import apply_dynamic_colors, update_colors_from_dialog
-from theme.language_manager import language_manager
 from filewriter import DEFAULT_STATE, FileWriter
+from gui_files.scoreboard_ui import ScoreboardUi
 from match import Match, Team
 from preferences import Preferences
-from gui_files.scoreboard_ui import ScoreboardUi
 from secondary_windows.color_picker_dialog import ColorPickerDialog
-
+from theme.dynamic_colors import apply_dynamic_colors
+from theme.language_manager import language_manager
+from theme.state import ThemeState
+from theme.theme import apply_theme
 
 
 class GUIScoreBoard(QMainWindow):
     """Main scoreboard window that shows and controls a match."""
-    
-    def __init__(self, root_path):
+
+    def __init__(self, root_path: Path) -> None:
         """Initialize the scoreboard window with UI setup and event connections.
-        
+
         Args:
-            root_path (str): Root path for file operations
+            root_path: Folder of the state file, shared with the overlay
         """
-        super(GUIScoreBoard, self).__init__()
+        super().__init__()
         self.preferences = Preferences()
         language_manager.set_language(self.preferences.get("language"))
         self.ui = ScoreboardUi(self)
@@ -51,14 +51,13 @@ class GUIScoreBoard(QMainWindow):
         self.scoreboard = FileWriter(root_path, on_save=self._show_save_result)
         self._load_failed = self.scoreboard.load_failed
         self._show_warnings()
-        self._theme_state = ThemeState()
 
         self.ui.add_local.clicked.connect(lambda: self.match.add_point(Team.LOCAL))
         self.ui.add_visitor.clicked.connect(lambda: self.match.add_point(Team.VISITOR))
         self.ui.subtract_local.clicked.connect(
             lambda: self.match.subtract_point(Team.LOCAL)
         )
-        self.ui.subtrac_visitor.clicked.connect(
+        self.ui.subtract_visitor.clicked.connect(
             lambda: self.match.subtract_point(Team.VISITOR)
         )
         self.ui.next_set.clicked.connect(lambda: self.match.next_set())
@@ -67,10 +66,10 @@ class GUIScoreBoard(QMainWindow):
         self.ui.actionNewMatch.triggered.connect(self.start_new_match)
         self.ui.actionColors.triggered.connect(self.open_color_picker)
         self.ui.local_team_name_input.textChanged.connect(
-            lambda text: self.scoreboard.set_local_name(text)
+            lambda name: self.scoreboard.set_name(Team.LOCAL, name)
         )
         self.ui.visitor_team_name_input.textChanged.connect(
-            lambda text: self.scoreboard.set_visitor_name(text)
+            lambda name: self.scoreboard.set_name(Team.VISITOR, name)
         )
 
         self._apply_theme()
@@ -163,23 +162,27 @@ class GUIScoreBoard(QMainWindow):
     def _show_teams(self) -> None:
         """Show the names and colors in the state file."""
         state = self.scoreboard.get_state()
-        self._show_name(self.ui.local_team_name_input, "local", state)
-        self._show_name(self.ui.visitor_team_name_input, "visitor", state)
+        self._show_name(self.ui.local_team_name_input, Team.LOCAL, state)
+        self._show_name(self.ui.visitor_team_name_input, Team.VISITOR, state)
         ThemeState.local_color = state["local"]["color"]
         ThemeState.visitor_color = state["visitor"]["color"]
         apply_dynamic_colors(self.ui)
 
-    def _show_name(self, name_input: QLineEdit, team: str, state: dict) -> None:
+    def _show_name(
+        self, name_input: QLineEdit, team: Team, state: dict[str, Any]
+    ) -> None:
         """Show a team name, leaving the input empty for the default one."""
-        name = state[team]["name"]
+        name = state[team.value]["name"]
         # The name comes from the file: do not save it again.
         with QSignalBlocker(name_input):
-            name_input.setText("" if name == DEFAULT_STATE[team]["name"] else name)
+            name_input.setText(
+                "" if name == DEFAULT_STATE[team.value]["name"] else name
+            )
 
     def start_new_match(self) -> None:
         """Clear points, names and colors, if the user confirms it."""
         if self._confirm_new_match():
-            self.scoreboard.reset_scores(values="all")
+            self.scoreboard.reset()
             self._show_teams()
             self.match.reset()
             self._load_failed = False
@@ -210,7 +213,7 @@ class GUIScoreBoard(QMainWindow):
 
     def _show_save_result(self, saved: bool) -> None:
         """Warn in the status bar while the state cannot be saved.
-        
+
         Args:
             saved: Whether the last save worked
         """
@@ -231,24 +234,19 @@ class GUIScoreBoard(QMainWindow):
             current_set=self.match.current_set,
         )
 
-    # ==============================================================================
-    # Color Picker Methods
-    # ==============================================================================
-
-    def open_color_picker(self):
-        """Open the color picker dialog to select team colors."""
+    def open_color_picker(self) -> None:
+        """Let the user choose the team colors."""
         dialog = ColorPickerDialog(self)
-        if dialog.exec() == QDialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             colors = dialog.get_colors()
-            # Pass FileWriter instance to persist colors to JSON
-            update_colors_from_dialog(self.ui, colors, self.scoreboard)
+            self.scoreboard.set_color(Team.LOCAL, colors["local"])
+            self.scoreboard.set_color(Team.VISITOR, colors["visitor"])
+            self._show_teams()
 
 
-if __name__ == '__main__':
-    import sys
-
+if __name__ == "__main__":
     root_path = Path(__file__).resolve().parent
     app = QApplication(sys.argv)
     window = GUIScoreBoard(root_path / "overlay")
     window.show()
-    app.exec_()
+    sys.exit(app.exec())

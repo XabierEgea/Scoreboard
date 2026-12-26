@@ -13,13 +13,13 @@ MODES = ("dark", "light")
 STYLES = ("modern", "classic")
 
 
-def apply_theme(app: QApplication, mode="dark", style="modern"):
+def apply_theme(app: QApplication, mode: str = "dark", style: str = "modern") -> None:
     """Apply theme to the application.
 
     Args:
-        app (QApplication): The application instance
-        mode (str): Theme mode ('dark' or 'light')
-        style (str): Theme style ('modern' or 'classic')
+        app: The application instance
+        mode: Theme mode ('dark' or 'light')
+        style: Theme style ('modern' or 'classic')
 
     Raises:
         ValueError: If mode or style is not valid

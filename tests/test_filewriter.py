@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pytest
 
 from filewriter import FileWriter
+from match import Team
 
 DEFAULT_STATE: dict[str, Any] = {
     "local": {"name": "LOCAL", "color": "#E53935", "sets": [0, 0, 0]},
@@ -142,10 +143,10 @@ def test_file_without_current_set_keeps_the_points(
 def test_changes_survive_a_reload(tmp_path: Path) -> None:
     writer = FileWriter(tmp_path)
     writer.set_scores(local=[15, 0, 0], visitor=[0, 0, 7], current_set=3)
-    writer.set_local_name("Team 1")
-    writer.set_visitor_name("Aurrera")
-    writer.set_local_color("#FF0000")
-    writer.set_visitor_color("#00FF00")
+    writer.set_name(Team.LOCAL, "Team 1")
+    writer.set_name(Team.VISITOR, "Aurrera")
+    writer.set_color(Team.LOCAL, "#FF0000")
+    writer.set_color(Team.VISITOR, "#00FF00")
     writer.set_style("classic")
 
     assert FileWriter(tmp_path).get_state() == {
@@ -158,8 +159,8 @@ def test_changes_survive_a_reload(tmp_path: Path) -> None:
 
 def test_keeps_accented_names(tmp_path: Path) -> None:
     writer = FileWriter(tmp_path)
-    writer.set_local_name("Iruña")
-    writer.set_visitor_name("Peña Ágora")
+    writer.set_name(Team.LOCAL, "Iruña")
+    writer.set_name(Team.VISITOR, "Peña Ágora")
 
     state = FileWriter(tmp_path).get_state()
 
@@ -171,31 +172,18 @@ def test_empty_name_falls_back_to_the_default(tmp_path: Path, state_file: Path) 
     write_json(state_file, SAVED_STATE)
     writer = FileWriter(tmp_path)
 
-    writer.set_local_name("")
-    writer.set_visitor_name("")
+    writer.set_name(Team.LOCAL, "")
+    writer.set_name(Team.VISITOR, "")
 
     saved = read_json(state_file)
     assert saved["local"]["name"] == "LOCAL"
     assert saved["visitor"]["name"] == "VISITOR"
 
 
-def test_score_reset_keeps_names_and_colors(tmp_path: Path, state_file: Path) -> None:
-    write_json(state_file, SAVED_STATE)
-
-    FileWriter(tmp_path).reset_scores()
-
-    assert read_json(state_file) == {
-        "local": {**SAVED_STATE["local"], "sets": [0, 0, 0]},
-        "visitor": {**SAVED_STATE["visitor"], "sets": [0, 0, 0]},
-        "style": "classic",
-        "current_set": 1,
-    }
-
-
 def test_full_reset_restores_both_teams(tmp_path: Path, state_file: Path) -> None:
     write_json(state_file, SAVED_STATE)
 
-    FileWriter(tmp_path).reset_scores(values="all")
+    FileWriter(tmp_path).reset()
 
     # The style belongs to the overlay, not to the match, so it is kept.
     assert read_json(state_file) == {**DEFAULT_STATE, "style": "classic"}

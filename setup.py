@@ -2,15 +2,14 @@ import shutil
 import subprocess
 from pathlib import Path
 
-
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-proyect_folder = ROOT_DIR / "Scoreboard"
+project_folder = ROOT_DIR / "Scoreboard"
 build_folder = ROOT_DIR / "build"
 dist_folder = ROOT_DIR / "dist"
 
-main_script = proyect_folder / "Scoreboard.py"
-icon_file = proyect_folder / "assets" / "icon.ico"
+main_script = project_folder / "Scoreboard.py"
+icon_file = project_folder / "assets" / "icon.ico"
 
 app_name = "Scoreboard"
 version = "1.0.0"
@@ -26,9 +25,6 @@ files_to_include = [
     "overlay/styles/modern.css",
     "overlay/styles/pelota.css",
     "secondary_windows/color_picker_dialog.py",
-    "theme/colors/base_dark.py",
-    "theme/colors/base_light.py",
-    "theme/components/button.py",
     "theme/qss/classic.qss",
     "theme/qss/modern.qss",
     f"theme/{init}",
@@ -36,23 +32,15 @@ files_to_include = [
     "theme/colors_light.py",
     "theme/dynamic_colors.py",
     "theme/language_manager.py",
-    "theme/language_utils.py",
     "theme/state.py",
     "theme/theme.py",
-    "theme/tokens.py",
     "translations/en.json",
     "translations/es.json",
     "filewriter.py",
-    "folders.py",
     "scoreboard.py",
 ]
 
-hidden_imports = [
-    "PySide6",
-    "PySide6_Addons",
-    "PySide6_Essentials",
-    "shiboken6"
-]
+hidden_imports = ["PySide6", "PySide6_Addons", "PySide6_Essentials", "shiboken6"]
 # Delete previous build and dist folders
 shutil.rmtree(build_folder, ignore_errors=True)
 shutil.rmtree(dist_folder, ignore_errors=True)
@@ -63,22 +51,26 @@ shutil.os.makedirs(dist_folder, exist_ok=True)
 
 # copy include list to build folder
 for file in files_to_include:
-    file_path = proyect_folder / file
+    file_path = project_folder / file
     new_file_path = build_folder / file
     new_file_path.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(str(file_path), str(new_file_path))
 
 command = [
-        "pyinstaller",
-        "--noconfirm",
-        "--onedir",
-        "--icon", icon_file,
-        "--windowed",
-        "--name", app_name,
-        "--workpath", str(build_folder),
-        "--distpath", str(dist_folder), 
-        str(main_script),
-    ]
+    "pyinstaller",
+    "--noconfirm",
+    "--onedir",
+    "--icon",
+    icon_file,
+    "--windowed",
+    "--name",
+    app_name,
+    "--workpath",
+    str(build_folder),
+    "--distpath",
+    str(dist_folder),
+    str(main_script),
+]
 
 for hidden in hidden_imports:
     command.extend(["--hidden-import", hidden])

@@ -1,7 +1,8 @@
-from PySide6.QtGui import QPalette, QColor
+from PySide6.QtGui import QColor, QPalette
 
 
-def create_palette(colors) -> QPalette:
+def create_palette(colors: type) -> QPalette:
+    """Return the Qt palette for the colors of a mode."""
     p = QPalette()
 
     p.setColor(QPalette.Window, QColor(colors.BACKGROUND))

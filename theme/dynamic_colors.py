@@ -1,48 +1,33 @@
+"""Colors of the buttons, which depend on the colors of the teams."""
+
 from typing import NamedTuple
 
 from PySide6.QtGui import QColor
+from PySide6.QtWidgets import QPushButton
 
+from gui_files.scoreboard_ui import ScoreboardUi
 from theme.state import ThemeState
 
 
-def apply_dynamic_colors(ui):
-    """Apply dynamic colors to UI elements.
-    
+def apply_dynamic_colors(ui: ScoreboardUi) -> None:
+    """Paint the buttons of the main window with the colors in ThemeState.
+
     Args:
-        ui: UI object with button references
+        ui: Widgets of the main window.
     """
-    _apply_button_colors(ui)
+    buttons_by_color = (
+        (ThemeState.local_color, (ui.add_local, ui.subtract_local)),
+        (ThemeState.visitor_color, (ui.add_visitor, ui.subtract_visitor)),
+        (ThemeState.set_color, (ui.next_set, ui.previous_set)),
+        (ThemeState.reset_color, (ui.reset,)),
+    )
+    for color, buttons in buttons_by_color:
+        for button in buttons:
+            _set_button_color(button, color)
 
 
-def _apply_button_colors(ui):
-    """Apply dynamic colors to buttons based on their role.
-    
-    Args:
-        ui: UI object with button references
-    """
-    # Local team buttons
-    _set_button_color(ui.add_local, ThemeState.local_color)
-    _set_button_color(ui.subtract_local, ThemeState.local_color)
-    
-    # Visitor team buttons
-    _set_button_color(ui.add_visitor, ThemeState.visitor_color)
-    _set_button_color(ui.subtrac_visitor, ThemeState.visitor_color)
-    
-    # Set buttons
-    _set_button_color(ui.next_set, ThemeState.set_color)
-    _set_button_color(ui.previous_set, ThemeState.set_color)
-    
-    # Reset button
-    _set_button_color(ui.reset, ThemeState.reset_color)
-
-
-def _set_button_color(button, color):
-    """Apply color to a specific button.
-    
-    Args:
-        button: QPushButton to apply color to
-        color (str): Hex color code
-    """
+def _set_button_color(button: QPushButton, color: str) -> None:
+    """Paint a button, with a text that can be read on it."""
     colors = button_colors(color)
     button.setStyleSheet(f"""
         QPushButton {{
@@ -68,22 +53,23 @@ class ButtonColors(NamedTuple):
 
 def button_colors(background: str) -> ButtonColors:
     """Return the colors of a button that keep its text readable in every state.
-    
+
     Args:
         background: Hex color code
     """
     text = readable_text_color(background)
     # Move away from the text color, so the contrast never drops.
-    change = _darken_color if text == "#FFFFFF" else _lighten_color
-    return ButtonColors(text, change(background, 15), change(background, 35))
+    color = QColor(background)
+    change = color.darker if text == "#FFFFFF" else color.lighter
+    return ButtonColors(text, change(115).name(), change(135).name())
 
 
 def readable_text_color(background: str) -> str:
     """Return white if it can be read on the background, or black if not.
-    
+
     White is preferred because it looks better on the team colors. A contrast
     of 3 is the WCAG minimum for large text, which every button uses.
-    
+
     Args:
         background: Hex color code
     """
@@ -98,51 +84,3 @@ def _luminance(hex_color: str) -> float:
         for channel in QColor(hex_color).getRgbF()[:3]
     )
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
-def _lighten_color(hex_color, amount):
-    """Lighten a hex color.
-    
-    Args:
-        hex_color (str): Hex color code
-        amount (int): Amount to lighten (0-100)
-        
-    Returns:
-        str: Lightened hex color code
-    """
-    color = QColor(hex_color)
-    color = color.lighter(100 + amount)
-    return color.name()
-
-
-def _darken_color(hex_color, amount):
-    """Darken a hex color.
-    
-    Args:
-        hex_color (str): Hex color code
-        amount (int): Amount to darken (0-100)
-        
-    Returns:
-        str: Darkened hex color code
-    """
-    color = QColor(hex_color)
-    color = color.darker(100 + amount)
-    return color.name()
-
-
-def update_colors_from_dialog(ui, colors_dict, file_writer=None):
-    """Update colors from dialog and apply changes.
-    
-    Args:
-        ui: UI object to update
-        colors_dict (dict): Dictionary with 'local' and 'visitor' colors
-        file_writer: FileWriter instance to persist colors (optional)
-    """
-    ThemeState.local_color = colors_dict["local"]
-    ThemeState.visitor_color = colors_dict["visitor"]
-    apply_dynamic_colors(ui)
-    
-    # Update the JSON state file if FileWriter is provided
-    if file_writer:
-        file_writer.set_local_color(ThemeState.local_color)
-        file_writer.set_visitor_color(ThemeState.visitor_color)

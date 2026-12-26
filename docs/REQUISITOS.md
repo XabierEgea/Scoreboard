@@ -34,11 +34,11 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 ## 2. Malas prácticas
 
 - [x] **P1. Lógica mezclada con la interfaz.** Las reglas del partido viven en la ventana, y puntos y set están duplicados entre ventana y `FileWriter`. Sacarlas a una clase sin Qt; es lo que permite probarlas bien.
-- [ ] **P2. Código repetido** para local y visitante en casi todos los métodos.
+- [x] **P2. Código repetido** para local y visitante en casi todos los métodos.
 - [ ] **P3. Reglas fijas en el código.** Los 3 sets se repiten en Python, JS y HTML; los puntos de cada set, en `match.py`.
-- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests.
-- [ ] **P5. Erratas en nombres:** `subtrac_visitor`, `proyect_folder`.
-- [ ] **P6. Faltan type hints** en gran parte del código; hay `print` en lugar de `logging` y se usa `exec_()`, ya obsoleto.
+- [x] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests.
+- [x] **P5. Erratas en nombres:** `subtrac_visitor`, `proyect_folder`.
+- [x] **P6. Faltan type hints** en gran parte del código; hay `print` en lugar de `logging` y se usa `exec_()`, ya obsoleto.
 - [ ] **P7. `setup.py` no es un `setup.py`.** El nombre está reservado por convención para instalar paquetes; renombrar a algo como `build.py`.
 
 ## 3. Lo que falta para presentarlo
@@ -53,7 +53,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **R8. Selector de idioma en el menú.** Las traducciones existen, pero la interfaz no permite cambiar de idioma.
 - [x] **R11. Mejorar el aspecto de la ventana.** Puntos y número de set grandes y centrados, texto legible sobre cualquier color de botón y botones centrados bajo su título.
 - [ ] **R9. `docs/ARCHITECTURE.md`** con el mapa del proyecto.
-- [ ] **R10. Aclarar el deporte.** El README dice pelota vasca y `CLAUDE.md` dice voleibol.
+- [x] **R10. Aclarar el deporte.** Pelota vasca (pala), en el README y en `CLAUDE.md`.
 
 ## 4. Tests
 
@@ -101,11 +101,11 @@ Se toman al llegar a la etapa en que hacen falta:
 
 1. **Base:** R2, R3, R4, R5, F2.
 2. **Tests y arreglos del estado:** T1, F9, F10, F11, F12.
-3. **Reglas del partido fuera de la ventana:** T2, P1, P2, F3.
+3. **Reglas del partido fuera de la ventana:** T2, P1, F3.
 4. **Recuperar el partido y colores:** F4, F6, F14, T5.
 5. **Temas, idioma y aspecto de la ventana:** primero T3, T4, F7, F8, F13, R8; después R11.
-6. **Limpieza:** P3, P4, P5, P6.
-7. **Overlay, base común:** O1, O2, O5.
+6. **Limpieza:** P2, P4, P5, P6.
+7. **Overlay, base común:** O1, O2, O5, P3.
 8. **Overlay, diseños:** O3, O4, O6, O7, O8, O9.
 9. **Ejecutable:** F1, F5, P7.
-10. **Presentación:** R1, R6, R7, R9, R10.
+10. **Presentación:** R1, R6, R7, R9.

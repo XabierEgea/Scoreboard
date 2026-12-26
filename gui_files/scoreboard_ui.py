@@ -117,7 +117,7 @@ class ScoreboardUi:
         self.visitor_team_name_input = _name_input()
         self.visitor_points_label = _score()
         self.add_visitor = _button(ADD_FONT_SIZE)
-        self.subtrac_visitor = _button()
+        self.subtract_visitor = _button()
 
         self.reset = _button()
 
@@ -178,7 +178,7 @@ class ScoreboardUi:
                 self.visitor_label,
                 self.visitor_team_name_input,
                 self.visitor_points_label,
-                _team_controls(self.subtrac_visitor, self.add_visitor),
+                _team_controls(self.subtract_visitor, self.add_visitor),
             ),
         )
         for index, (title, name, score, controls) in enumerate(cards):
@@ -224,7 +224,7 @@ class ScoreboardUi:
             name_input.setPlaceholderText(text("scoreboard.team_name", "Team name"))
         for button in (self.add_local, self.add_visitor):
             button.setText(text("scoreboard.add", "+1"))
-        for button in (self.subtract_local, self.subtrac_visitor):
+        for button in (self.subtract_local, self.subtract_visitor):
             button.setText(text("scoreboard.subtract", "-1"))
         self.next_set.setText(text("scoreboard.next_set", "NEXT SET"))
         self.previous_set.setText(text("scoreboard.previous_set", "PREVIOUS SET"))

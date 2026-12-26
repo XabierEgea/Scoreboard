@@ -116,7 +116,7 @@ def test_buttons_update_the_screen_and_the_file(
     window.ui.next_set.click()
     window.ui.add_visitor.click()
     window.ui.add_visitor.click()
-    window.ui.subtrac_visitor.click()
+    window.ui.subtract_visitor.click()
 
     assert shown_values(window) == ("0", "1", "2")
     assert saved_sets(tmp_path) == ([1, 0, 0], [0, 1, 0])
@@ -298,6 +298,18 @@ def test_load_warning_stays_until_a_new_match(
     answer_dialog(QMessageBox.ButtonRole.AcceptRole)
     window.ui.actionNewMatch.trigger()
     assert window.load_warning.text() == ""
+
+
+def test_reset_keeps_names_and_colors(
+    restored_window: GUIScoreBoard, tmp_path: Path
+) -> None:
+    restored_window.ui.reset.click()
+
+    state = read_state(tmp_path)
+    assert state["local"] == {**SAVED_STATE["local"], "sets": [0, 0, 0]}
+    assert state["visitor"] == {**SAVED_STATE["visitor"], "sets": [0, 0, 0]}
+    assert state["current_set"] == 1
+    assert shown_names(restored_window) == ("Team 1", "Peña Ágora")
 
 
 def test_new_match_clears_everything_when_confirmed(
