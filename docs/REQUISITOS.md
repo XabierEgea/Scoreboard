@@ -35,7 +35,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 - [x] **P1. Lógica mezclada con la interfaz.** Las reglas del partido viven en la ventana, y puntos y set están duplicados entre ventana y `FileWriter`. Sacarlas a una clase sin Qt; es lo que permite probarlas bien.
 - [x] **P2. Código repetido** para local y visitante en casi todos los métodos.
-- [ ] **P3. Reglas fijas en el código.** Los 3 sets se repiten en Python, JS y HTML; los puntos de cada set, en `match.py`.
+- [x] **P3. Reglas fijas en el código.** Los 3 sets se repiten en Python, JS y HTML; los puntos de cada set, en `match.py`. El overlay ya dibuja los sets que haya en el JSON; en Python el número está en `match.py` y en los valores por defecto de `filewriter.py`.
 - [x] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests.
 - [x] **P5. Erratas en nombres:** `subtrac_visitor`, `proyect_folder`.
 - [x] **P6. Faltan type hints** en gran parte del código; hay `print` en lugar de `logging` y se usa `exec_()`, ya obsoleto.
@@ -66,17 +66,17 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 ## 5. Overlay más visual y con versiones
 
-- [ ] **O1. Conectar el estilo.** El JSON ya tiene un campo `style`, pero el overlay lo ignora: carga siempre `pelota.css`.
-- [ ] **O2. Rehacer la estructura HTML** para que un mismo HTML sirva a todos los diseños. `modern.css` está escrito para otra estructura y hoy no se usa.
+- [x] **O1. Conectar el estilo.** El JSON ya tiene un campo `style`, pero el overlay lo ignora: carga siempre `pelota.css`.
+- [x] **O2. Rehacer la estructura HTML** para que un mismo HTML sirva a todos los diseños. `modern.css` está escrito para otra estructura y hoy no se usa.
 - [ ] **O3. Varios diseños.** Propuesta inicial:
   - **Clásico:** la tabla actual, pulida.
   - **Compacto:** barra pequeña para una esquina, con set actual y sets anteriores en pequeño.
   - **Televisión:** franja inferior ancha, con nombres grandes y animación al puntuar.
   - **Frontón:** estética propia de la pelota vasca.
 - [ ] **O4. Elegir el diseño desde la app** y verlo cambiar en OBS sin recargar.
-- [ ] **O5. Resaltar el set en juego.** El set actual ya está en el JSON (`current_set`).
-- [ ] **O6. Texto legible con cualquier color.** Ahora es siempre negro, incluso sobre colores oscuros.
-- [ ] **O7. Nombres largos** sin romper el diseño.
+- [x] **O5. Resaltar el set en juego.** El set actual ya está en el JSON (`current_set`).
+- [x] **O6. Texto legible con cualquier color.** Ahora es siempre negro, incluso sobre colores oscuros.
+- [x] **O7. Nombres largos** sin romper el diseño.
 - [ ] **O8. Fuente incluida en el proyecto.** Se pide "Inter", pero no se distribuye: cada equipo mostrará una distinta.
 - [ ] **O9. Página de vista previa** con todos los diseños y datos de ejemplo, útil también para las capturas del README.
 
@@ -105,7 +105,7 @@ Se toman al llegar a la etapa en que hacen falta:
 4. **Recuperar el partido y colores:** F4, F6, F14, T5.
 5. **Temas, idioma y aspecto de la ventana:** primero T3, T4, F7, F8, F13, R8; después R11.
 6. **Limpieza:** P2, P4, P5, P6.
-7. **Overlay, base común:** O1, O2, O5, P3.
-8. **Overlay, diseños:** O3, O4, O6, O7, O8, O9.
+7. **Overlay, base común:** O1, O2, O5, O6, O7, P3.
+8. **Overlay, diseños:** O3, O4, O8, O9.
 9. **Ejecutable:** F1, F5, P7.
 10. **Presentación:** R1, R6, R7, R9.

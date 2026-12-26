@@ -84,7 +84,8 @@ Scoreboard/
 │   ├── scoreboard_state.json  # Estado compartido (escrito por la app)
 │   ├── js/overlay.js      # Lógica de actualización del overlay
 │   └── styles/
-│       └── pelota.css     # Estilos del overlay
+│       ├── base.css       # Común a todos los diseños
+│       └── classic.css    # Diseño por defecto
 ├── theme/                 # Sistema de temas (modo claro/oscuro, estilos)
 ├── translations/          # Traducciones (es/en)
 └── requirements.txt

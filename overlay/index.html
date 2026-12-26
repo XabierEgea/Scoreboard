@@ -3,29 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <title>Scoreboard</title>
-  <link id="theme-style" rel="stylesheet" href="styles/pelota.css" />
+  <link rel="stylesheet" href="styles/base.css" />
+  <!-- overlay.js adds the design here: styles/<style>.css -->
 </head>
 <body>
-  <table id="scoreboard">
-    <tr>
-      <th>Team</th>
-      <th>Set 1</th>
-      <th>Set 2</th>
-      <th>Set 3</th>
-    </tr>
-    <tr class="team local">
-      <td class="name" id="local-name">LOCAL</td>
-      <td class="score" id="local-set1">0</td>
-      <td class="score" id="local-set2">0</td>
-      <td class="score" id="local-set3">0</td>
-    </tr>
-    <tr class="team visitor">
-      <td class="name" id="visitor-name">VISITOR</td>
-      <td class="score" id="visitor-set1">0</td>
-      <td class="score" id="visitor-set2">0</td>
-      <td class="score" id="visitor-set3">0</td>
-    </tr>
-  </table>
+  <!-- overlay.js adds one .set and one .score per set. The set in play has
+       the class "current" in every row. Designs only need CSS. -->
+  <div id="scoreboard">
+    <div class="header">
+      <div class="name">SET</div>
+    </div>
+    <div class="team local">
+      <div class="name"></div>
+    </div>
+    <div class="team visitor">
+      <div class="name"></div>
+    </div>
+  </div>
   <script src="js/overlay.js"></script>
 </body>
 </html>

@@ -1,0 +1,64 @@
+/* Classic: a table with one column per set. */
+
+body {
+  padding: 8px;
+}
+
+#scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, auto) repeat(var(--sets), 80px);
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The cells of every row share the columns of the table. */
+.header,
+.team {
+  display: contents;
+}
+
+.name,
+.set,
+.score {
+  padding: 18px 12px;
+  text-align: center;
+}
+
+.name {
+  min-width: 160px;
+  padding: 18px 24px;
+  text-align: left;
+}
+
+.header > * {
+  padding-block: 9px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 20px;
+}
+
+.header .current {
+  color: #fff;
+}
+
+.team .name,
+.team .current {
+  background: var(--team-color);
+  color: var(--team-text);
+}
+
+.score-updated {
+  animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.25);
+  }
+}

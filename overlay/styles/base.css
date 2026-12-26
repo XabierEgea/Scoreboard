@@ -1,0 +1,36 @@
+/* Shared by every design. overlay.js sets these variables:
+   --sets                             number of sets
+   --local-color, --visitor-color     team colors
+   --local-text, --visitor-text       black or white, readable on each one */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.team.local {
+  --team-color: var(--local-color);
+  --team-text: var(--local-text);
+}
+
+.team.visitor {
+  --team-color: var(--visitor-color);
+  --team-text: var(--visitor-text);
+}
+
+/* Long names end in "…" instead of breaking the design. */
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score {
+  font-variant-numeric: tabular-nums;
+}
