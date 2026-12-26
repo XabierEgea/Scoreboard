@@ -1,7 +1,9 @@
 {
+  "language_name": "English",
   "menu": {
     "options": "Options",
     "new_match": "New match",
+    "language": "Language",
     "mode": "Mode",
     "style": "Style",
     "dark": "Dark",

@@ -51,6 +51,7 @@ Desde el panel puedes:
 - Sumar o restar puntos con los botones `+` / `-`
 - Avanzar o retroceder entre los 3 sets con **Siguiente set** / **Set anterior**
 - Cambiar los colores de cada equipo desde el menú **Colors**
+- Elegir modo (oscuro o claro), estilo e idioma en el menú **Opciones**; se recuerdan entre sesiones
 - Poner los puntos a cero con el botón **Reiniciar**, conservando nombres y colores
 - Empezar de cero desde **Opciones > Partido nuevo**
 
@@ -76,6 +77,7 @@ El overlay empezará a mostrar la puntuación en tiempo real. Cada vez que modif
 Scoreboard/
 ├── scoreboard.py          # Aplicación de escritorio (punto de entrada)
 ├── match.py               # Reglas y puntos del partido
+├── preferences.py         # Modo, estilo e idioma elegidos
 ├── filewriter.py          # Gestión del estado en JSON
 ├── overlay/
 │   ├── index.html         # Overlay para OBS

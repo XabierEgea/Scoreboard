@@ -21,12 +21,15 @@ class LanguageManager:
         """Load all available language files from the translations directory."""
         translations_dir = Path(__file__).parent.parent / "translations"
         
-        for lang_file in translations_dir.glob("*.json"):
+        for lang_file in sorted(translations_dir.glob("*.json")):
             lang_code = lang_file.stem
             try:
                 with open(lang_file, 'r', encoding='utf-8') as f:
-                    self.translations[lang_code] = json.load(f)
-                    self.available_languages[lang_code] = lang_file.stem.upper()
+                    texts = json.load(f)
+                self.translations[lang_code] = texts
+                self.available_languages[lang_code] = texts.get(
+                    "language_name", lang_code.upper()
+                )
             except Exception as e:
                 print(f"Error loading language file {lang_file}: {e}")
     

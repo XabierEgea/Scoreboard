@@ -7,8 +7,9 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from preferences import Preferences
 from PySide6.QtCore import QTimer
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 from pytestqt.qtbot import QtBot
 
@@ -363,3 +364,95 @@ def test_applying_the_color_picker_changes_buttons_and_file(
 
 def test_both_set_buttons_have_the_same_color(window: GUIScoreBoard) -> None:
     assert window.ui.previous_set.styleSheet() == window.ui.next_set.styleSheet()
+
+
+# Theme, language and preferences
+
+
+def test_every_theme_is_accepted_by_qt(window: GUIScoreBoard, qtlog: Any) -> None:
+    window.show()
+    ui = window.ui
+    for mode in (ui.actionLight, ui.actionDark):
+        for style in (ui.actionClassic, ui.actionModern):
+            mode.trigger()
+            style.trigger()
+
+    assert [r.message for r in qtlog.records if "stylesheet" in r.message] == []
+
+
+def test_opening_the_window_applies_the_saved_theme(
+    open_window: Callable[[], GUIScoreBoard], qapp: QApplication
+) -> None:
+    open_window().ui.actionLight.trigger()
+    open_window().ui.actionClassic.trigger()
+    style_sheet = qapp.styleSheet()
+    background_color = qapp.palette().color(QPalette.ColorRole.Window).name()
+
+    qapp.setStyleSheet("")
+    window = open_window()
+
+    assert qapp.styleSheet() == style_sheet
+    assert qapp.palette().color(QPalette.ColorRole.Window).name() == background_color
+    assert background_color == "#f5f5f5"
+    assert window.ui.actionLight.isChecked()
+    assert window.ui.actionClassic.isChecked()
+
+
+def test_choosing_a_language_translates_the_window(
+    restored_window: GUIScoreBoard,
+) -> None:
+    ui = restored_window.ui
+    assert ui.reset.text() == "REINICIAR"
+
+    ui.language_actions["en"].trigger()
+
+    assert ui.reset.text() == "RESET"
+    assert ui.menuOptions.title() == "Options"
+    assert ui.menuLanguage.title() == "Language"
+    assert shown_values(restored_window) == ("4", "7", "2")
+    assert shown_names(restored_window) == ("Team 1", "Peña Ágora")
+
+
+def test_warnings_follow_the_language(
+    open_window: Callable[[], GUIScoreBoard], tmp_path: Path
+) -> None:
+    (tmp_path / "scoreboard_state.json").write_text("{", encoding="utf-8")
+    window = open_window()
+    with patch("filewriter.json.dump", side_effect=OSError("disk full")):
+        window.ui.add_local.click()
+
+    window.ui.language_actions["en"].trigger()
+
+    assert window.save_warning.text().startswith("Could not save")
+    assert window.load_warning.text().startswith("Could not read")
+
+
+def test_language_does_not_bring_back_old_warnings(window: GUIScoreBoard) -> None:
+    window.ui.language_actions["en"].trigger()
+
+    assert window.save_warning.text() == ""
+    assert window.load_warning.text() == ""
+
+
+def test_reopening_keeps_the_language(
+    open_window: Callable[[], GUIScoreBoard],
+) -> None:
+    open_window().ui.language_actions["en"].trigger()
+
+    assert open_window().ui.reset.text() == "RESET"
+
+
+def test_menu_marks_only_the_active_options(window: GUIScoreBoard) -> None:
+    ui = window.ui
+    assert (ui.actionDark.isChecked(), ui.actionLight.isChecked()) == (True, False)
+    assert (ui.actionModern.isChecked(), ui.actionClassic.isChecked()) == (True, False)
+
+    ui.actionLight.trigger()
+    ui.actionClassic.trigger()
+    ui.language_actions["en"].trigger()
+
+    assert (ui.actionDark.isChecked(), ui.actionLight.isChecked()) == (False, True)
+    assert (ui.actionModern.isChecked(), ui.actionClassic.isChecked()) == (False, True)
+    assert ui.language_actions["en"].isChecked()
+    assert not ui.language_actions["es"].isChecked()
+    assert Preferences().get("language") == "en"

@@ -2,16 +2,16 @@ from PySide6 import QtWidgets
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QFont
 from pathlib import Path
+import re
 
 from theme.palette import create_palette
 from theme.colors_dark import DarkColors
 from theme.colors_light import LightColors
 from theme.desing.button import ButtonSizes
 from theme.desing.text import TextRole
-from theme.state import ThemeState
 
-MODE = ["dark", "light"]
-STYLE = ["modern", "classic"]
+MODES = ("dark", "light")
+STYLES = ("modern", "classic")
 
 
 def apply_theme(app: QApplication, mode="dark", style="modern"):
@@ -25,19 +25,25 @@ def apply_theme(app: QApplication, mode="dark", style="modern"):
     Raises:
         ValueError: If mode or style is not valid
     """
-    # Check mode
-    if mode not in MODE:
-        raise ValueError("Mode must be {MODE}")
+    if mode not in MODES:
+        raise ValueError(f"Mode must be one of {MODES}, not {mode!r}")
+    if style not in STYLES:
+        raise ValueError(f"Style must be one of {STYLES}, not {style!r}")
     colors = DarkColors if mode == "dark" else LightColors
 
     app.setStyle("Fusion")
     app.setPalette(create_palette(colors))
-    # Check style
-    if style not in STYLE:
-        raise ValueError("Style must be {STYLE}")
+    app.setStyleSheet(_load_stylesheet(style, colors))
+
+
+def _load_stylesheet(style: str, colors: type) -> str:
+    """Read a QSS file, replacing each {name} with the color it refers to."""
     qss = Path(__file__).parent / "qss" / f"{style}.qss"
-    app.setStyleSheet("")
-    app.setStyleSheet(qss.read_text())
+    return re.sub(
+        r"\{(\w+)\}",
+        lambda match: getattr(colors, match[1].upper()),
+        qss.read_text(encoding="utf-8"),
+    )
 
 
 def setup_theme(ui):
@@ -48,8 +54,6 @@ def setup_theme(ui):
     """
     # Setup roles
     _setup_roles(ui=ui)
-    # Setup theme actions
-    _setup_theme_actions(ui=ui)
     # Apply button sizes
     _apply_button_sizes(ui=ui)
     # Apply text design
@@ -78,46 +82,6 @@ def _setup_roles(ui):
     ui.reset.setProperty("role", "danger")
 
 
-def _setup_theme_actions(ui):
-    """Connect theme action signals.
-    
-    Args:
-        ui: UI object
-    """
-    ui.actionDark.triggered.connect(
-        lambda: _set_mode("dark")
-    )
-    ui.actionLight.triggered.connect(
-        lambda: _set_mode("light")
-    )
-    ui.actionModern.triggered.connect(
-        lambda: _set_style("modern")
-    )
-    ui.actionClassic.triggered.connect(
-        lambda: _set_style("classic")
-    )
-
-
-def _set_mode(mode):
-    """Change the theme mode.
-    
-    Args:
-        mode (str): Theme mode ('dark' or 'light')
-    """
-    ThemeState.mode = mode
-    apply_theme(QApplication.instance(), ThemeState.mode, ThemeState.style)
-
-
-def _set_style(style):
-    """Change the theme style.
-    
-    Args:
-        style (str): Theme style ('modern' or 'classic')
-    """
-    ThemeState.style = style
-    apply_theme(QApplication.instance(), ThemeState.mode, ThemeState.style)
-
-
 def _apply_button_sizes(ui):
     """Apply sizes to UI buttons.
     
@@ -133,8 +97,6 @@ def _apply_button_sizes(ui):
     _apply(ui.next_set, ButtonSizes.SET)
     _apply(ui.previous_set, ButtonSizes.SET)
     _apply(ui.reset, ButtonSizes.RESET)
-
-    apply_theme(QApplication.instance(), ThemeState.mode, ThemeState.style)
 
 
 def _apply_text_desing(ui):

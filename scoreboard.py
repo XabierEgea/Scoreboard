@@ -1,7 +1,9 @@
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6 import QtWidgets, QtGui, QtCore
 from PySide6.QtCore import QSignalBlocker
+from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -20,6 +22,7 @@ from theme.dynamic_colors import apply_dynamic_colors, update_colors_from_dialog
 from theme.language_manager import language_manager
 from filewriter import DEFAULT_STATE, FileWriter
 from match import Match, Team
+from preferences import Preferences
 from gui_files.scoreboard_wrapper import Ui_ScoreboardWrapper
 from secondary_windows.color_picker_dialog import ColorPickerDialog
 
@@ -35,17 +38,22 @@ class GUIScoreBoard(QMainWindow):
             root_path (str): Root path for file operations
         """
         super(GUIScoreBoard, self).__init__()
+        self.preferences = Preferences()
+        language_manager.set_language(self.preferences.get("language"))
         # Load UI file
         self.ui = Ui_ScoreboardWrapper()
         self.ui.setupUi(self)
         self.match = Match()
+        self._save_failed = False
+        self._load_failed = False
         # A permanent widget: menu hints would erase a showMessage() text.
         self.save_warning = QLabel()
         self.ui.statusbar.addPermanentWidget(self.save_warning)
         self.load_warning = QLabel()
         self.ui.statusbar.addPermanentWidget(self.load_warning)
         self.scoreboard = FileWriter(root_path, on_save=self._show_save_result)
-        self._show_load_result()
+        self._load_failed = self.scoreboard.load_failed
+        self._show_warnings()
         self._theme_state = ThemeState()
 
         self.ui.add_local.clicked.connect(lambda: self.match.add_point(Team.LOCAL))
@@ -70,22 +78,82 @@ class GUIScoreBoard(QMainWindow):
 
         # Setup theme
         setup_theme(self.ui)
+        self._apply_theme()
+        self._setup_preference_menus()
 
         self.match.subscribe(self._show_match)
         self.match.subscribe(self._save_match)
         self._restore_match()
 
-    def _show_load_result(self) -> None:
-        """Warn in the status bar if the saved match could not be read."""
-        if not self.scoreboard.load_failed:
-            return
-        text = language_manager.get(
-            "scoreboard.load_error", "Could not read the saved match."
+    def _apply_theme(self) -> None:
+        """Apply the mode and style in the preferences."""
+        apply_theme(
+            QApplication.instance(),
+            mode=self.preferences.get("mode"),
+            style=self.preferences.get("style"),
         )
-        if self.scoreboard.backup_file:
-            backup = language_manager.get("scoreboard.backup", "Backup:")
-            text = f"{text} {backup} {self.scoreboard.backup_file.name}"
-        self.load_warning.setText(text)
+
+    def _setup_preference_menus(self) -> None:
+        """Make each menu change its preference and mark the active option."""
+        self._setup_preference_menu(
+            "mode",
+            {"dark": self.ui.actionDark, "light": self.ui.actionLight},
+            self._apply_theme,
+        )
+        self._setup_preference_menu(
+            "style",
+            {"modern": self.ui.actionModern, "classic": self.ui.actionClassic},
+            self._apply_theme,
+        )
+        self._setup_preference_menu(
+            "language", self.ui.language_actions, self._apply_language
+        )
+
+    def _setup_preference_menu(
+        self, name: str, actions: dict[str, QAction], apply: Callable[[], None]
+    ) -> None:
+        """Connect the options of one preference.
+
+        Args:
+            name: Name of the preference
+            actions: Menu entry of each option
+            apply: Called after saving the chosen option
+        """
+        group = QActionGroup(self)
+        for value, action in actions.items():
+            action.setCheckable(True)
+            action.setChecked(value == self.preferences.get(name))
+            group.addAction(action)
+
+        def choose(chosen: QAction) -> None:
+            value = next(v for v, action in actions.items() if action == chosen)
+            self.preferences.set(name, value)
+            apply()
+
+        group.triggered.connect(choose)
+
+    def _apply_language(self) -> None:
+        """Translate the window to the language in the preferences."""
+        language_manager.set_language(self.preferences.get("language"))
+        self.ui.retranslateUi(self)
+        self._show_warnings()
+
+    def _show_warnings(self) -> None:
+        """Show in the status bar the problems with the state file."""
+        save_text = load_text = ""
+        if self._save_failed:
+            save_text = language_manager.get(
+                "scoreboard.save_error", "Could not save: the overlay is not up to date"
+            )
+        if self._load_failed:
+            load_text = language_manager.get(
+                "scoreboard.load_error", "Could not read the saved match."
+            )
+            if self.scoreboard.backup_file:
+                backup = language_manager.get("scoreboard.backup", "Backup:")
+                load_text = f"{load_text} {backup} {self.scoreboard.backup_file.name}"
+        self.save_warning.setText(save_text)
+        self.load_warning.setText(load_text)
 
     def _restore_match(self) -> None:
         """Continue the match in the state file."""
@@ -119,7 +187,8 @@ class GUIScoreBoard(QMainWindow):
             self.scoreboard.reset_scores(values="all")
             self._show_teams()
             self.match.reset()
-            self.load_warning.clear()
+            self._load_failed = False
+            self._show_warnings()
 
     def _confirm_new_match(self) -> bool:
         """Ask before deleting the current match."""
@@ -150,10 +219,8 @@ class GUIScoreBoard(QMainWindow):
         Args:
             saved: Whether the last save worked
         """
-        text = "" if saved else language_manager.get(
-            "scoreboard.save_error", "Could not save: the overlay is not up to date"
-        )
-        self.save_warning.setText(text)
+        self._save_failed = not saved
+        self._show_warnings()
 
     def _show_match(self) -> None:
         """Show the current set and its points."""
@@ -180,16 +247,6 @@ class GUIScoreBoard(QMainWindow):
             colors = dialog.get_colors()
             # Pass FileWriter instance to persist colors to JSON
             update_colors_from_dialog(self.ui, colors, self.scoreboard)
-    
-    def set_language(self, language_code: str):
-        """Change the application language and update the UI.
-        
-        Args:
-            language_code (str): Language code (e.g., 'es', 'en')
-        """
-        if language_manager.set_language(language_code):
-            # Retranslate UI elements
-            self.ui.retranslateUi(self)
 
 
 if __name__ == '__main__':
@@ -197,8 +254,6 @@ if __name__ == '__main__':
 
     root_path = Path(__file__).resolve().parent
     app = QApplication(sys.argv)
-    apply_theme(app, mode="dark", style="classic")
-    
     window = GUIScoreBoard(root_path / "overlay")
     window.show()
     app.exec_()

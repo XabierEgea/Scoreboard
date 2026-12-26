@@ -19,8 +19,8 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 ### Medios
 
 - [x] **F6. Cancelar el selector de colores no cancela.** [C] El color elegido se queda en `ThemeState` aunque se pulse Cancelar.
-- [ ] **F7. El tema "modern" no se aplica.** [C] `modern.qss` contiene marcadores como `{surface}` que nadie sustituye, y Qt rechaza el archivo entero.
-- [ ] **F8. El tema inicial se ignora.** [C] Se pide "classic" al arrancar, pero acaba cargándose "modern".
+- [x] **F7. El tema "modern" no se aplica.** [C] `modern.qss` contiene marcadores como `{surface}` que nadie sustituye, y Qt rechaza el archivo entero.
+- [x] **F8. El tema inicial se ignora.** [C] Se pide "classic" al arrancar, pero acaba cargándose "modern".
 - [x] **F9. Un JSON incompleto impide arrancar.** [C] Con `{}` en el archivo de estado, la app termina con `KeyError`.
 - [x] **F10. La escritura del estado no es atómica.** [L] El overlay puede leer el archivo a medio escribir.
 - [x] **F11. Errores ocultos.** [L] `FileWriter` captura cualquier excepción y solo hace `print`: si no puede guardar, el usuario no se entera.
@@ -28,7 +28,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 ### Leves
 
 - [x] **F12.** `get_state()` devuelve una copia superficial: quien la modifica cambia el estado interno. [C]
-- [ ] **F13.** Los mensajes de error de `apply_theme` muestran `{MODE}` literal (falta la `f`). [C]
+- [x] **F13.** Los mensajes de error de `apply_theme` muestran `{MODE}` literal (falta la `f`). [C]
 - [x] **F14.** El botón "Set anterior" no recibe el color dinámico de "Siguiente set". [L]
 
 ## 2. Malas prácticas
@@ -36,7 +36,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **P1. Lógica mezclada con la interfaz.** Las reglas del partido viven en la ventana, y puntos y set están duplicados entre ventana y `FileWriter`. Sacarlas a una clase sin Qt; es lo que permite probarlas bien.
 - [ ] **P2. Código repetido** para local y visitante en casi todos los métodos.
 - [ ] **P3. Reglas fijas en el código.** Los 3 sets se repiten en Python, JS y HTML; los puntos de cada set, en `match.py`.
-- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/desing/inputs.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests.
+- [ ] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/desing/inputs.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests. Los colores por `role` (`_setup_roles`, `ThemeState.role_colors`, `theme/colors/roles.py` y las reglas de `classic.qss`) quedan siempre tapados por los colores dinámicos.
 - [ ] **P5. Erratas en nombres:** `desing`, `subtrac_visitor`, `proyect_folder`.
 - [ ] **P6. Faltan type hints** en gran parte del código; hay `print` en lugar de `logging` y se usa `exec_()`, ya obsoleto.
 - [ ] **P7. `setup.py` no es un `setup.py`.** El nombre está reservado por convención para instalar paquetes; renombrar a algo como `build.py`.
@@ -50,7 +50,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **R5. Versiones coherentes.** El README pide Python 3.10+, el entorno conda `scoreboard` tiene 3.9, y su PySide6 (6.8.1.1) no coincide con `requirements.txt` (6.10.1).
 - [ ] **R6. README con capturas o GIF** de la app y del overlay en OBS, y versión en inglés si se busca más público.
 - [ ] **R7. Integración continua** en GitHub Actions: ruff y pytest en cada push.
-- [ ] **R8. Selector de idioma en el menú.** Las traducciones existen, pero la interfaz no permite cambiar de idioma.
+- [x] **R8. Selector de idioma en el menú.** Las traducciones existen, pero la interfaz no permite cambiar de idioma.
 - [ ] **R11. Mejorar el aspecto de la ventana.** Puntos y número de set grandes y centrados, texto legible sobre cualquier color de botón y botones centrados bajo su título.
 - [ ] **R9. `docs/ARCHITECTURE.md`** con el mapa del proyecto.
 - [ ] **R10. Aclarar el deporte.** El README dice pelota vasca y `CLAUDE.md` dice voleibol.
@@ -59,8 +59,8 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 - [x] **T1. Estado (`FileWriter`):** carga, guardado, valores por defecto, JSON corrupto o incompleto, tildes y eñes.
 - [x] **T2. Reglas del partido:** límites de 0 y máximo, cambio de set en ambos extremos, conservación de puntos al volver a un set, reinicio.
-- [ ] **T3. Traducciones:** `es.json` y `en.json` tienen las mismas claves; clave inexistente devuelve el valor por defecto.
-- [ ] **T4. Tema:** modos y estilos válidos e inválidos; ningún `.qss` llega a Qt con marcadores sin sustituir.
+- [x] **T3. Traducciones:** `es.json` y `en.json` tienen las mismas claves; clave inexistente devuelve el valor por defecto.
+- [x] **T4. Tema:** modos y estilos válidos e inválidos; ningún `.qss` llega a Qt con marcadores sin sustituir.
 - [x] **T5. Interfaz:** los botones actualizan pantalla y archivo; Cancelar no cambia colores.
 - [ ] **T6. Regresión:** un test por cada fallo F2–F14 que se corrija, escrito antes del arreglo.
 
@@ -103,7 +103,7 @@ Se toman al llegar a la etapa en que hacen falta:
 2. **Tests y arreglos del estado:** T1, F9, F10, F11, F12.
 3. **Reglas del partido fuera de la ventana:** T2, P1, P2, F3.
 4. **Recuperar el partido y colores:** F4, F6, F14, T5.
-5. **Temas, idioma y aspecto de la ventana:** T3, T4, F7, F8, F13, R8, R11.
+5. **Temas, idioma y aspecto de la ventana:** primero T3, T4, F7, F8, F13, R8; después R11.
 6. **Limpieza:** P3, P4, P5, P6.
 7. **Overlay, base común:** O1, O2, O5.
 8. **Overlay, diseños:** O3, O4, O6, O7, O8, O9.

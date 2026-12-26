@@ -30,6 +30,7 @@ Crea un archivo JSON en `translations/` con el código del idioma (ej: `fr.json`
 
 ```json
 {
+  "language_name": "Français",
   "menu": {
     "options": "Votre texto aquí",
     "mode": "Modo",
@@ -46,9 +47,11 @@ Crea un archivo JSON en `translations/` con el código del idioma (ej: `fr.json`
 }
 ```
 
+`language_name` es el nombre que aparece en el menú.
+
 ### Paso 2: Usar el idioma en la aplicación
 
-Desde el código Python, puedes cambiar el idioma así:
+Reinicia la aplicación y elígelo en **Opciones > Idioma**. La elección se recuerda. También se puede cambiar desde el código Python:
 
 ```python
 from theme.language_manager import language_manager
@@ -58,14 +61,6 @@ language_manager.set_language("fr")
 
 # Obtener una traducción
 texto = language_manager.get("scoreboard.local", "LOCAL")
-```
-
-### Paso 3: En la ventana principal
-
-Si necesitas actualizar la UI completa cuando cambies idioma:
-
-```python
-window.set_language("fr")
 ```
 
 ## Estructura de las claves de traducción

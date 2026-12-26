@@ -4,6 +4,8 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# Keeps tests/theme from shadowing the theme package.
+addopts = ["--import-mode=importlib"]
 
 [tool.ruff]
 target-version = "py311"

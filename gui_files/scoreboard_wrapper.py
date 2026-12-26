@@ -4,6 +4,7 @@ This file is NOT overwritten by Qt Designer.
 """
 
 from PySide6.QtGui import QAction
+from PySide6.QtWidgets import QMenu
 
 from gui_files.ui_scoreboard import Ui_MainWindow
 from theme.language_manager import language_manager
@@ -20,10 +21,16 @@ class Ui_ScoreboardWrapper(Ui_MainWindow):
         """
         # Before super(), because it already asks for the translated texts.
         self.actionNewMatch = QAction(MainWindow)
+        self.menuLanguage = QMenu(MainWindow)
+        self.language_actions = {
+            code: self.menuLanguage.addAction(name)
+            for code, name in language_manager.get_available_languages().items()
+        }
         super().setupUi(MainWindow)
         first_entry = self.menuMode.menuAction()
         self.menuOptions.insertAction(first_entry, self.actionNewMatch)
         self.menuOptions.insertSeparator(first_entry)
+        self.menuOptions.addMenu(self.menuLanguage)
         self._apply_translations(MainWindow)
     
     def retranslateUi(self, MainWindow):
@@ -63,5 +70,6 @@ class Ui_ScoreboardWrapper(Ui_MainWindow):
         self.reset.setText(language_manager.get("scoreboard.reset", "RESET"))
         
         self.menuOptions.setTitle(language_manager.get("menu.options", "Options"))
+        self.menuLanguage.setTitle(language_manager.get("menu.language", "Language"))
         self.menuMode.setTitle(language_manager.get("menu.mode", "Mode"))
         self.menuStyle.setTitle(language_manager.get("menu.style", "Style"))

@@ -4,9 +4,6 @@ from theme.colors.roles import RoleColors
 class ThemeState:
     """Global state manager for theme and colors."""
     
-    mode = "dark"
-    style = "modern"
-
     local_color = "#E53935"      # Red
     visitor_color = "#1E88E5"    # Blue
     set_color = "#2DFB4F"        # Green

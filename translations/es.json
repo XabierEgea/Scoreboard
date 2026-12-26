@@ -1,7 +1,9 @@
 {
+  "language_name": "Español",
   "menu": {
     "options": "Opciones",
     "new_match": "Partido nuevo",
+    "language": "Idioma",
     "mode": "Modo",
     "style": "Estilo",
     "dark": "Oscuro",
