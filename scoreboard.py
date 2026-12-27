@@ -31,6 +31,14 @@ from theme.theme import apply_theme
 logger = logging.getLogger(__name__)
 
 
+def find_overlay_folder() -> Path:
+    """Return the folder of the overlay, for Python and for the executable."""
+    # Set by PyInstaller. build.py copies the overlay next to the executable.
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent / "overlay"
+    return Path(__file__).resolve().parent / "overlay"
+
+
 def _find_designs(folder: Path) -> list[str]:
     """Return the names of the overlay designs: one CSS file for each."""
     designs = []
@@ -286,8 +294,7 @@ class GUIScoreBoard(QMainWindow):
 
 
 if __name__ == "__main__":
-    root_path = Path(__file__).resolve().parent
     app = QApplication(sys.argv)
-    window = GUIScoreBoard(root_path / "overlay")
+    window = GUIScoreBoard(find_overlay_folder())
     window.show()
     sys.exit(app.exec())

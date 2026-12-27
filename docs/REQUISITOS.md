@@ -10,11 +10,11 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 ### Graves
 
-- [ ] **F1. `setup.py` borra carpetas fuera del repositorio.** [L] `ROOT_DIR` es la carpeta *padre* del proyecto, así que el script elimina `../build` y `../dist` enteras, sean de quien sean. No ejecutarlo hasta corregirlo.
+- [x] **F1. `setup.py` borra carpetas fuera del repositorio.** [L] `ROOT_DIR` era la carpeta *padre* del proyecto, así que el script eliminaba `../build` y `../dist` enteras, fueran de quien fueran. Lo sustituye `build.py`, que solo cambia carpetas del proyecto.
 - [x] **F2. La app depende de `pyparsing` por error.** [L] `scoreboard.py` hace `from pyparsing import Path` en vez de `from pathlib import Path`. `pyparsing` no está en `requirements.txt`: en una instalación limpia, la app no arranca.
 - [x] **F3. Se puede pasar del set 3.** [C] "Siguiente set" no tiene límite: llega al set 5, 6... y los puntos sumados ahí se ven en la app, pero no se guardan ni llegan al overlay.
 - [x] **F4. Al abrir la app se pierde el partido.** [C] El arranque borra nombres, colores y puntos. Si la app se cierra en directo, no se puede recuperar el marcador.
-- [ ] **F5. El ejecutable no puede funcionar tal como está.** [L] `setup.py` busca `Scoreboard.py` (el archivo es `scoreboard.py`, falla en Linux), no incluye en el paquete los datos (traducciones, estilos, overlay) y exige que la carpeta se llame `Scoreboard`. También copia `overlay/scoreboard_state.json`, que ya no está en git (R3) y no existe en un clon limpio hasta abrir la app.
+- [x] **F5. El ejecutable no puede funcionar tal como está.** [L] `setup.py` busca `Scoreboard.py` (el archivo es `scoreboard.py`, falla en Linux), no incluye en el paquete los datos (traducciones, estilos, overlay) y exige que la carpeta se llame `Scoreboard`. También copia `overlay/scoreboard_state.json`, que ya no está en git (R3) y no existe en un clon limpio hasta abrir la app.
 
 ### Medios
 
@@ -39,14 +39,14 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **P4. Código muerto.** `folders.py`, `theme/components/button.py`, `theme/tokens.py`, `theme/colors/base_*.py`, `theme/language_utils.py`, `scoreboard_state.json` de la raíz e imports sin usar. En `FileWriter.reset_scores`, el modo `scores` solo lo usan los tests.
 - [x] **P5. Erratas en nombres:** `subtrac_visitor`, `proyect_folder`.
 - [x] **P6. Faltan type hints** en gran parte del código; hay `print` en lugar de `logging` y se usa `exec_()`, ya obsoleto.
-- [ ] **P7. `setup.py` no es un `setup.py`.** El nombre está reservado por convención para instalar paquetes; renombrar a algo como `build.py`.
+- [x] **P7. `setup.py` no es un `setup.py`.** El nombre está reservado por convención para instalar paquetes; renombrar a algo como `build.py`.
 
 ## 3. Lo que falta para presentarlo
 
 - [ ] **R1. Licencia.** Sin ella, nadie tiene permiso legal para reutilizar el código.
 - [x] **R2. `.gitignore` correcto.** Usar `__pycache__/` en lugar de listar archivos `.pyc` uno a uno; añadir `build/` y `dist/`.
 - [x] **R3. Sacar de git el estado del partido.** `overlay/scoreboard_state.json` cambia con cada uso y contiene nombres de equipos reales.
-- [x] **R4. `pyproject.toml`** con ruff y pytest. Las dependencias siguen en `requirements*.txt`: declarar el proyecto como paquete espera a F1 y P7, porque instalarlo ejecutaría el `setup.py` actual.
+- [x] **R4. `pyproject.toml`** con ruff y pytest. Las dependencias siguen en `requirements*.txt`: el proyecto no se declara como paquete porque es una aplicación; su ejecutable se crea con `build.py`.
 - [x] **R5. Versiones coherentes.** El README pide Python 3.10+, el entorno conda `scoreboard` tiene 3.9, y su PySide6 (6.8.1.1) no coincide con `requirements.txt` (6.10.1).
 - [ ] **R6. README con capturas o GIF** de la app y del overlay en OBS, y versión en inglés si se busca más público.
 - [ ] **R7. Integración continua** en GitHub Actions: ruff y pytest en cada push.

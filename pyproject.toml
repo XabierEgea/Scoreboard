@@ -1,5 +1,5 @@
-# Tool configuration only. There is no [project] table on purpose: setup.py is
-# a PyInstaller build script, and packaging tools would execute it.
+# Tool configuration only. There is no [project] table on purpose: this is an
+# application, not a package to install. build.py creates its executable.
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

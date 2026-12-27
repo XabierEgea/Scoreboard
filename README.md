@@ -86,6 +86,24 @@ Se eligen en **Opciones > Diseño del overlay** y OBS cambia al momento. Para ve
 
 ---
 
+## Crear el ejecutable
+
+Con las dependencias de desarrollo instaladas:
+
+```bash
+python build.py
+```
+
+El resultado queda en `dist/Scoreboard/` y funciona sin instalar Python. Copia la **carpeta entera** a un sitio donde se pueda escribir, porque el marcador se guarda dentro. En OBS, selecciona el `overlay/index.html` que está junto al ejecutable.
+
+Antes de crearlo o compartirlo, ten en cuenta:
+
+- **Cierra la aplicación** antes de volver a crearlo. Se sustituye `dist/Scoreboard/` entera, con el partido y los diseños que haya dentro.
+- **Solo sirve para el sistema en el que se crea:** para Windows hay que crearlo en Windows. En macOS no está preparado.
+- **En Linux**, el otro equipo necesita una versión de glibc igual o más nueva que la del equipo donde se creó. Si usa X11, también necesita las bibliotecas de Qt para X11 (como `libxcb-cursor0`), salvo que ya estuvieran instaladas al crearlo.
+
+---
+
 ## Estructura del proyecto
 
 ```
@@ -94,6 +112,7 @@ Scoreboard/
 ├── match.py               # Reglas y puntos del partido
 ├── preferences.py         # Modo, estilo e idioma elegidos
 ├── filewriter.py          # Gestión del estado en JSON
+├── build.py               # Crea el ejecutable
 ├── overlay/
 │   ├── index.html         # Overlay para OBS
 │   ├── scoreboard_state.json  # Estado compartido (escrito por la app)

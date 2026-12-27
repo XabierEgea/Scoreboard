@@ -22,3 +22,20 @@ def test_main_window_starts_without_pyparsing(
 
     assert window.ui.set_number_label.text() == "1"
     assert (tmp_path / "scoreboard_state.json").exists()
+
+
+def test_overlay_is_in_the_project_when_run_with_python() -> None:
+    from scoreboard import find_overlay_folder
+
+    assert find_overlay_folder() == Path(__file__).parents[1] / "overlay"
+
+
+def test_overlay_is_next_to_the_executable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scoreboard import find_overlay_folder
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "Scoreboard"))
+
+    assert find_overlay_folder() == tmp_path / "overlay"
