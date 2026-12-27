@@ -1,5 +1,7 @@
 # Scoreboard — Marcador para OBS Studio
 
+[![Tests](https://github.com/XabierEgea/Scoreboard/actions/workflows/tests.yml/badge.svg)](https://github.com/XabierEgea/Scoreboard/actions/workflows/tests.yml)
+
 Aplicación de marcador en tiempo real diseñada para emisiones en **OBS Studio**. Incluye una interfaz de escritorio para controlar la puntuación y un overlay HTML que se actualiza automáticamente en la retransmisión.
 
 > **⚠️ Estado: Beta**
