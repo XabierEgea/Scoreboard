@@ -49,7 +49,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **R4. `pyproject.toml`** con ruff y pytest. Las dependencias siguen en `requirements*.txt`: el proyecto no se declara como paquete porque es una aplicación; su ejecutable se crea con `build.py`.
 - [x] **R5. Versiones coherentes.** El README pide Python 3.10+, el entorno conda `scoreboard` tiene 3.9, y su PySide6 (6.8.1.1) no coincide con `requirements.txt` (6.10.1).
 - [x] **R6. README con capturas o GIF** de la app y del overlay en OBS, y versión en inglés si se busca más público.
-- [ ] **R7. Integración continua** en GitHub Actions: ruff y pytest en cada push.
+- [x] **R7. Integración continua** en GitHub Actions: ruff y pytest en cada push.
 - [x] **R8. Selector de idioma en el menú.** Las traducciones existen, pero la interfaz no permite cambiar de idioma.
 - [x] **R11. Mejorar el aspecto de la ventana.** Puntos y número de set grandes y centrados, texto legible sobre cualquier color de botón y botones centrados bajo su título.
 - [x] **R9. `docs/ARCHITECTURE.md`** con el mapa del proyecto.

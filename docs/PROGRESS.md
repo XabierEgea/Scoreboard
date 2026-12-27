@@ -2,7 +2,7 @@
 
 ## 2026-12-27 · chore/project-setup · Project review and portfolio version
 **Done**
-- Reviewed the whole project and wrote the requirements in `REQUISITOS.md`, in 10 stages; all of them are done except R7.
+- Reviewed the whole project and wrote the requirements in `REQUISITOS.md`, in 10 stages; all of them are done.
 - Moved the match rules to `match.py`, made the state file safe and restored the last match on startup.
 - Rewrote the main window, with working themes, a language menu and remembered preferences.
 - Rebuilt the overlay so a design is only a CSS file: classic, compact, tv and fronton, with a menu and a preview page.
@@ -18,10 +18,8 @@
 - The overlay tests run in QtWebEngine: it comes with PySide6, so no other browser is needed.
 - The README images use the real window and overlay with the names "Team 1" and "Team 2".
 
-**State:** working, tests passing (248)
-**Open:** the GitHub workflow has never run (R7); the executable is not tested on Windows or on Linux with X11.
+**State:** working, tests passing (248), also on GitHub with Python 3.11 and 3.12
+**Open:** the executable is not tested on Windows or on Linux with X11.
 **Next**
-- Push the branch and check the workflow; tick R7 when it passes.
-- Merge into `main`, so the README and its badge are visible.
 - Build and test the executable on Windows.
 - Choose the first item of "Futuro" in `REQUISITOS.md`.
