@@ -124,8 +124,12 @@ Scoreboard/
 │       └── *.css          # Un archivo por diseño
 ├── theme/                 # Sistema de temas (modo claro/oscuro, estilos)
 ├── translations/          # Traducciones (es/en)
+├── tests/                 # Tests de la aplicación y del overlay
+├── docs/                  # Arquitectura, decisiones y requisitos
 └── requirements.txt
 ```
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (en inglés) explica cómo se relacionan las partes.
 
 ---
 
@@ -136,3 +140,9 @@ Scoreboard/
 | Pelota vasca (pala) | 3 | 15, 15 y 10 |
 
 Se prevé añadir soporte para otros deportes en versiones futuras.
+
+---
+
+## Licencia
+
+[MIT](LICENSE). La fuente Inter, incluida en `overlay/fonts/`, tiene su propia licencia: [SIL Open Font License](overlay/fonts/LICENSE.txt).

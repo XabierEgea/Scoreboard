@@ -43,7 +43,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 
 ## 3. Lo que falta para presentarlo
 
-- [ ] **R1. Licencia.** Sin ella, nadie tiene permiso legal para reutilizar el código.
+- [x] **R1. Licencia.** Sin ella, nadie tiene permiso legal para reutilizar el código.
 - [x] **R2. `.gitignore` correcto.** Usar `__pycache__/` en lugar de listar archivos `.pyc` uno a uno; añadir `build/` y `dist/`.
 - [x] **R3. Sacar de git el estado del partido.** `overlay/scoreboard_state.json` cambia con cada uso y contiene nombres de equipos reales.
 - [x] **R4. `pyproject.toml`** con ruff y pytest. Las dependencias siguen en `requirements*.txt`: el proyecto no se declara como paquete porque es una aplicación; su ejecutable se crea con `build.py`.
@@ -52,7 +52,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [ ] **R7. Integración continua** en GitHub Actions: ruff y pytest en cada push.
 - [x] **R8. Selector de idioma en el menú.** Las traducciones existen, pero la interfaz no permite cambiar de idioma.
 - [x] **R11. Mejorar el aspecto de la ventana.** Puntos y número de set grandes y centrados, texto legible sobre cualquier color de botón y botones centrados bajo su título.
-- [ ] **R9. `docs/ARCHITECTURE.md`** con el mapa del proyecto.
+- [x] **R9. `docs/ARCHITECTURE.md`** con el mapa del proyecto.
 - [x] **R10. Aclarar el deporte.** Pelota vasca (pala), en el README y en `CLAUDE.md`.
 
 ## 4. Tests
@@ -94,7 +94,7 @@ Fuera del alcance actual. Se apunta para que las decisiones de ahora no lo impid
 
 Se toman al llegar a la etapa en que hacen falta:
 
-- Licencia (R1).
+- Versión en inglés del README (R6).
 
 ## Orden de trabajo
 
