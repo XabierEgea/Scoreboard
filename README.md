@@ -1,36 +1,76 @@
-# Scoreboard — Marcador para OBS Studio
+# Scoreboard
 
 [![Tests](https://github.com/XabierEgea/Scoreboard/actions/workflows/tests.yml/badge.svg)](https://github.com/XabierEgea/Scoreboard/actions/workflows/tests.yml)
 
-Aplicación de marcador en tiempo real diseñada para emisiones en **OBS Studio**. Incluye una interfaz de escritorio para controlar la puntuación y un overlay HTML que se actualiza automáticamente en la retransmisión.
+**English** · [Español](README.es.md)
 
-> **⚠️ Estado: Beta**
-> El proyecto está en desarrollo activo. Actualmente solo está implementado para **pelota vasca** (pala: dos sets a 15 puntos y un tercero a 10). Faltan funcionalidades y puede haber cambios importantes en futuras versiones.
+A live scoreboard for **Basque pelota** broadcasts with OBS Studio. A desktop application controls the match, and a transparent overlay shows it on the stream.
 
----
+![The application adds points and changes the design, and the overlay follows](docs/images/demo-en.gif)
 
-## ¿Cómo funciona?
+- **Rules included:** pala, with two sets of 15 points and a third one of 10.
+- **Four overlay designs**, changed live from the menu. A new one is just a CSS file.
+- **Nothing is lost:** if the application closes, the match continues where it was.
+- **Readable with any team color**, on the buttons and on the overlay.
+- **Dark and light mode**, in English and Spanish.
+- **Everything stays on your computer:** no accounts and no internet connection needed.
 
-El sistema tiene dos partes que trabajan juntas:
+> **Status: beta.** It works for pala matches. Other sports and control from a phone are planned.
 
-1. **Aplicación de escritorio** (`scoreboard.py`) — Panel de control para gestionar nombres de equipos, puntuaciones y colores.
-2. **Overlay HTML** (`overlay/index.html`) — Tabla de puntuación transparente que se añade como fuente en OBS. Se actualiza sola cada 500 ms leyendo el estado que escribe la aplicación.
+## Overlay designs
 
-```
-[Aplicación de escritorio]  →  overlay/scoreboard_state.json  →  [Overlay en OBS]
-```
+| Classic | Compact |
+|---|---|
+| ![Table with every set](docs/images/design-classic.png) | ![Small box for a corner](docs/images/design-compact.png) |
+| **Television** | **Frontón** |
+| ![Wide bar for the bottom of the screen](docs/images/design-tv.png) | ![Green board inspired by the pelota court](docs/images/design-fronton.png) |
 
----
+Choose one in **Options > Overlay design**. To see them all with sample data, open `overlay/preview.html` in a browser.
 
-## Instalación
+**Make your own:** add a CSS file to `overlay/styles/` and restart the application. Use only letters without accents, digits and hyphens in its name. The HTML is the same for every design, and `overlay/base.css` explains the variables you can use.
 
-**Requisitos:** Python 3.11+
+## Getting started
+
+You need Python 3.11 or later.
 
 ```bash
+git clone https://github.com/XabierEgea/Scoreboard.git
+cd Scoreboard
 pip install -r requirements.txt
+python scoreboard.py
 ```
 
-Para desarrollar (tests y linter):
+The application starts in Spanish. To change it, choose **Opciones > Idioma > English**; it remembers your choice.
+
+### Add the overlay to OBS
+
+Open the application at least once, and then:
+
+1. In **Sources**, click **+** and choose **Browser**.
+2. Check **Local file** and select `overlay/index.html`.
+3. Set the size to 800 × 200 and click **OK**.
+
+The overlay follows every change in about half a second.
+
+## The application
+
+![Main window in dark and light mode](docs/images/window-en.png)
+
+- **RESET** sets the points to zero and keeps the names and colors.
+- **Options > New match** also clears the names and colors.
+- **Options > Colors** changes the color of each team.
+
+## How it works
+
+```
+Desktop application  →  overlay/scoreboard_state.json  →  Overlay in OBS
+```
+
+The two parts only share a JSON file: the application writes it after each change, and the overlay reads it twice per second. The rules of the match are in a class that does not depend on the window or on files, so other controls can be added without changing it.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the map of the code, and [docs/decisions/](docs/decisions/) the reasons behind the design (in Spanish).
+
+## Development
 
 ```bash
 pip install -r requirements-dev.txt
@@ -38,113 +78,20 @@ pytest
 ruff check .
 ```
 
----
+The tests cover the rules, the saved file, the window and the overlay, which runs in a real browser. GitHub runs them on every push.
 
-## Uso
-
-### 1. Iniciar la aplicación de escritorio
-
-```bash
-python scoreboard.py
-```
-
-Desde el panel puedes:
-- Escribir el nombre de cada equipo (local y visitante)
-- Sumar o restar puntos con los botones `+` / `-`
-- Avanzar o retroceder entre los 3 sets con **Siguiente set** / **Set anterior**
-- Cambiar los colores de cada equipo desde el menú **Colors**
-- Elegir modo (oscuro o claro), estilo e idioma en el menú **Opciones**; se recuerdan entre sesiones
-- Poner los puntos a cero con el botón **Reiniciar**, conservando nombres y colores
-- Empezar de cero desde **Opciones > Partido nuevo**
-
-Al abrir la aplicación se recupera el último partido, con sus nombres, colores, puntos y set.
-
-### 2. Añadir el overlay en OBS Studio
-
-1. En OBS, en el panel **Fuentes**, haz clic en **+** y selecciona **Navegador**.
-2. Marca la opción **Archivo local**.
-3. Navega hasta la carpeta del proyecto y selecciona: `overlay/index.html`
-4. Ajusta el **ancho** y el **alto** según tu escena (recomendado: 800 × 200).
-5. Haz clic en **Aceptar**.
-
-El overlay empezará a mostrar la puntuación en tiempo real. Cada vez que modifiques algo en la aplicación de escritorio, el overlay se actualizará automáticamente en pocos segundos.
-
-> **Nota:** Tanto la aplicación de escritorio como OBS deben estar abiertos a la vez durante la retransmisión.
-
----
-
-## Diseños del overlay
-
-Se eligen en **Opciones > Diseño del overlay** y OBS cambia al momento. Para verlos todos con datos de ejemplo, abre `overlay/preview.html` en el navegador.
-
-| Diseño | Archivo | Pensado para |
-|---|---|---|
-| Clásico | `classic.css` | Tabla con todos los sets |
-| Compacto | `compact.css` | Una esquina de la pantalla |
-| Televisión | `tv.css` | Franja en la parte inferior |
-| Frontón | `fronton.css` | Estética de la pelota vasca |
-
-**Crear uno propio:** añade un archivo CSS a `overlay/styles/`, con letras sin tilde, números y guiones en el nombre, y reinicia la aplicación. El HTML es el mismo para todos; `overlay/base.css` explica las variables disponibles.
-
----
-
-## Crear el ejecutable
-
-Con las dependencias de desarrollo instaladas:
+### Build the executable
 
 ```bash
 python build.py
 ```
 
-El resultado queda en `dist/Scoreboard/` y funciona sin instalar Python. Copia la **carpeta entera** a un sitio donde se pueda escribir, porque el marcador se guarda dentro. En OBS, selecciona el `overlay/index.html` que está junto al ejecutable.
+The result is in `dist/Scoreboard/` and works without installing Python. Copy the **whole folder** to a place where files can be written, because the match is saved inside. In OBS, select the `overlay/index.html` next to the executable.
 
-Antes de crearlo o compartirlo, ten en cuenta:
+- **Close the application** before building again. The whole `dist/Scoreboard/` folder is replaced, with any match and designs inside.
+- **It only works on the system where it is built:** build it on Windows to use it on Windows. macOS is not supported.
+- **On Linux**, the other computer needs the same version of glibc or a newer one. With X11 it also needs the Qt libraries for X11 (such as `libxcb-cursor0`), unless they were installed where it was built.
 
-- **Cierra la aplicación** antes de volver a crearlo. Se sustituye `dist/Scoreboard/` entera, con el partido y los diseños que haya dentro.
-- **Solo sirve para el sistema en el que se crea:** para Windows hay que crearlo en Windows. En macOS no está preparado.
-- **En Linux**, el otro equipo necesita una versión de glibc igual o más nueva que la del equipo donde se creó. Si usa X11, también necesita las bibliotecas de Qt para X11 (como `libxcb-cursor0`), salvo que ya estuvieran instaladas al crearlo.
+## License
 
----
-
-## Estructura del proyecto
-
-```
-Scoreboard/
-├── scoreboard.py          # Aplicación de escritorio (punto de entrada)
-├── match.py               # Reglas y puntos del partido
-├── preferences.py         # Modo, estilo e idioma elegidos
-├── filewriter.py          # Gestión del estado en JSON
-├── build.py               # Crea el ejecutable
-├── overlay/
-│   ├── index.html         # Overlay para OBS
-│   ├── scoreboard_state.json  # Estado compartido (escrito por la app)
-│   ├── preview.html       # Vista previa de todos los diseños
-│   ├── base.css           # Estilos comunes a todos los diseños
-│   ├── fonts/             # Fuente Inter, con su licencia (OFL)
-│   ├── js/overlay.js      # Lógica de actualización del overlay
-│   └── styles/
-│       └── *.css          # Un archivo por diseño
-├── theme/                 # Sistema de temas (modo claro/oscuro, estilos)
-├── translations/          # Traducciones (es/en)
-├── tests/                 # Tests de la aplicación y del overlay
-├── docs/                  # Arquitectura, decisiones y requisitos
-└── requirements.txt
-```
-
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (en inglés) explica cómo se relacionan las partes.
-
----
-
-## Deportes soportados
-
-| Deporte | Sets | Puntos por set |
-|---|---|---|
-| Pelota vasca (pala) | 3 | 15, 15 y 10 |
-
-Se prevé añadir soporte para otros deportes en versiones futuras.
-
----
-
-## Licencia
-
-[MIT](LICENSE). La fuente Inter, incluida en `overlay/fonts/`, tiene su propia licencia: [SIL Open Font License](overlay/fonts/LICENSE.txt).
+[MIT](LICENSE). The Inter font in `overlay/fonts/` has its own license, the [SIL Open Font License](overlay/fonts/LICENSE.txt).

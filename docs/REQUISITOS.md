@@ -48,7 +48,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **R3. Sacar de git el estado del partido.** `overlay/scoreboard_state.json` cambia con cada uso y contiene nombres de equipos reales.
 - [x] **R4. `pyproject.toml`** con ruff y pytest. Las dependencias siguen en `requirements*.txt`: el proyecto no se declara como paquete porque es una aplicación; su ejecutable se crea con `build.py`.
 - [x] **R5. Versiones coherentes.** El README pide Python 3.10+, el entorno conda `scoreboard` tiene 3.9, y su PySide6 (6.8.1.1) no coincide con `requirements.txt` (6.10.1).
-- [ ] **R6. README con capturas o GIF** de la app y del overlay en OBS, y versión en inglés si se busca más público.
+- [x] **R6. README con capturas o GIF** de la app y del overlay en OBS, y versión en inglés si se busca más público.
 - [ ] **R7. Integración continua** en GitHub Actions: ruff y pytest en cada push.
 - [x] **R8. Selector de idioma en el menú.** Las traducciones existen, pero la interfaz no permite cambiar de idioma.
 - [x] **R11. Mejorar el aspecto de la ventana.** Puntos y número de set grandes y centrados, texto legible sobre cualquier color de botón y botones centrados bajo su título.
@@ -62,7 +62,7 @@ Origen: revisión completa del código del 2026-12-25. **[C]** = fallo comprobad
 - [x] **T3. Traducciones:** `es.json` y `en.json` tienen las mismas claves; clave inexistente devuelve el valor por defecto.
 - [x] **T4. Tema:** modos y estilos válidos e inválidos; ningún `.qss` llega a Qt con marcadores sin sustituir.
 - [x] **T5. Interfaz:** los botones actualizan pantalla y archivo; Cancelar no cambia colores.
-- [ ] **T6. Regresión:** un test por cada fallo F2–F14 que se corrija, escrito antes del arreglo.
+- [x] **T6. Regresión:** un test por cada fallo F2–F14 que se corrija, escrito antes del arreglo.
 
 ## 5. Overlay más visual y con versiones
 
@@ -89,12 +89,6 @@ Fuera del alcance actual. Se apunta para que las decisiones de ahora no lo impid
 - [ ] **X3. Deportes propios.** Que cada usuario pueda definir el suyo.
 - [ ] **X4. Control desde el móvil.** Si llega desde otro hilo (por ejemplo, un servidor web), sus órdenes deben pasar antes por el hilo de Qt, porque `Match` avisa a la ventana directamente.
 - [ ] **X5. Control desde un teclado personalizado.**
-
-## Decisiones pendientes
-
-Se toman al llegar a la etapa en que hacen falta:
-
-- Versión en inglés del README (R6).
 
 ## Orden de trabajo
 
